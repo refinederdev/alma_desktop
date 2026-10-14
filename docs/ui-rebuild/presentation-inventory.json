@@ -1,0 +1,68 @@
+{
+  "product": "ALMA desktop",
+  "captured_on": "2026-10-14",
+  "baseline_branch": "main",
+  "purpose": "Track complete retirement of existing visual presentation; source paths identify integration scope, not design inspiration.",
+  "controller_handling": "Extract rendering and preserve use-case, real-time, pagination, permission and call lifecycle behavior before replacing controller files.",
+  "categories": {
+    "views_and_feature_widgets": [
+      "lib/features/auth/presentation/views/login_view.dart",
+      "lib/features/calls/presentation/views/calls_view.dart",
+      "lib/features/calls/presentation/widgets/active_call_dialog.dart",
+      "lib/features/calls/presentation/widgets/call_avatar.dart",
+      "lib/features/calls/presentation/widgets/incoming_call_dialog.dart",
+      "lib/features/calls/presentation/widgets/outbound_dialer_dialog.dart",
+      "lib/features/global/presentation/views/server_config_view.dart",
+      "lib/features/main/presentation/views/chat_view.dart",
+      "lib/features/main/presentation/views/crm_kanban_view.dart",
+      "lib/features/main/presentation/views/dashboard_view.dart",
+      "lib/features/main/presentation/views/main_placeholder_view.dart",
+      "lib/features/main/presentation/views/main_view.dart",
+      "lib/features/main/presentation/views/profile_view.dart",
+      "lib/features/main/presentation/views/splash_view.dart",
+      "lib/features/main/presentation/views/update_view.dart",
+      "lib/features/main/presentation/widgets/deal_kanban_card_widget.dart",
+      "lib/features/main/presentation/widgets/kanban_column_widget.dart"
+    ],
+    "shared_widgets": [
+      "lib/core/widgets/action_message_bottom_sheet.dart",
+      "lib/core/widgets/agent_check_in_status_banner.dart",
+      "lib/core/widgets/alma_brand_logo.dart",
+      "lib/core/widgets/app_button.dart",
+      "lib/core/widgets/app_input.dart",
+      "lib/core/widgets/app_otp_field.dart",
+      "lib/core/widgets/app_phone_input.dart",
+      "lib/core/widgets/change_locale_bottom_sheet.dart",
+      "lib/core/widgets/language_option_widget.dart",
+      "lib/core/widgets/secret_keyboard_listener.dart",
+      "lib/core/widgets/whatsapp_formatted_text.dart"
+    ],
+    "theme_and_styles": [
+      "lib/core/theme/alma_tokens.dart",
+      "lib/core/theme/app_styles.dart",
+      "lib/core/theme/app_theme.dart"
+    ],
+    "controllers_requiring_rendering_extraction": [
+      "lib/features/calls/presentation/controllers/call_controller.dart",
+      "lib/features/main/presentation/controllers/crm_kanban_controller.dart",
+      "lib/features/main/presentation/controllers/main_controller.dart"
+    ],
+    "application_composition": [
+      "lib/app.dart",
+      "lib/core/config/app_routes.dart"
+    ],
+    "shared_feedback": [
+      "lib/core/errors/app_messages.dart"
+    ]
+  },
+  "counts": {
+    "views_and_feature_widgets": 17,
+    "shared_widgets": 11,
+    "theme_and_styles": 3,
+    "controllers_requiring_rendering_extraction": 3,
+    "application_composition": 2,
+    "shared_feedback": 1
+  },
+  "replacement_status": "not_started",
+  "removed_files": []
+}
