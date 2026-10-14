@@ -1,0 +1,214 @@
+{
+  "reviewed_on": "2026-10-14",
+  "provider": "Mobbin MCP",
+  "observation_scope": "Visible screenshots and sequence states; no live-product usability measurement.",
+  "evidence": [
+    {
+      "group_id": "inbox",
+      "product": "Intercom",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/8fb596cd-1ad3-4a18-9e02-9cbbe52a2d4e",
+      "observed_behavior": "Conversation list, composer and assignee/customer details appear together.",
+      "interpretation": "Keep customer context beside the reply area.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "inbox",
+      "product": "Plain",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/db1a5cad-1e3d-428f-ab61-35ca043e0dbc",
+      "observed_behavior": "Conversation is displayed in a panel beside the thread list.",
+      "interpretation": "Use a detail panel when desktop width is constrained.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "deals",
+      "product": "Apollo",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/4d75cae9-c1ce-4e1c-bbce-636424625f80",
+      "observed_behavior": "Deal table includes stage and owner columns with search and filters above it.",
+      "interpretation": "Use stable columns and explicit ownership.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "deals",
+      "product": "HubSpot",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/6739614d-ffc5-4073-87bd-21de2cbeb640",
+      "observed_behavior": "Selected deal details are visible beside the retained table.",
+      "interpretation": "Preserve list and selection context.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "workspace",
+      "product": "Gumloop",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/97f3400e-39b6-469b-b208-addb2d51e850",
+      "observed_behavior": "Search dialog divides results into labeled groups.",
+      "interpretation": "Group results by supported resource type.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "workspace",
+      "product": "Juicebox",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/84169c57-5cd6-4495-bb71-93d37266f4c4",
+      "observed_behavior": "Search dialog displays navigation shortcut hints.",
+      "interpretation": "Expose and test keyboard navigation.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "travel_context",
+      "product": "TravelPerk",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/6de40dce-e1bc-4ceb-bb93-1896b8264831",
+      "observed_behavior": "Dated itinerary entries and trip total occupy separate areas.",
+      "interpretation": "Separate request detail from financial context.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "travel_context",
+      "product": "Navan",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/1150156b-0222-4b2d-9962-3e4c9e81cd5a",
+      "observed_behavior": "Flight segments, layover and booking summary have distinct labels.",
+      "interpretation": "Use readable hierarchy when structured travel data is supported.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "operations",
+      "product": "Stripe",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/f576b06e-b290-4864-a0be-2d753324fd1d",
+      "observed_behavior": "Transaction table pairs status text with symbols and color.",
+      "interpretation": "Use labels and tabular numbers for available payment context.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "operations",
+      "product": "Deel",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/86a99ed6-787f-4a21-89e3-741c5162723d",
+      "observed_behavior": "Payment rows show amounts, dates and overdue labels.",
+      "interpretation": "Keep financial status easy to scan.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "calls",
+      "product": "WhatsApp",
+      "platform": "ios",
+      "mobbin_screen_url": "https://mobbin.com/screens/bf9976bc-0cd1-4a50-914d-9b1209115787",
+      "observed_behavior": "Call rows explicitly say Missed, Incoming or Outgoing.",
+      "interpretation": "Label call status rather than rely on color.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "calls",
+      "product": "Telegram",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/cddafed7-88a6-4122-be08-3959b3629313",
+      "observed_behavior": "Active call includes identity, elapsed time, muted state and end control.",
+      "interpretation": "Keep call context and controls persistent.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "account",
+      "product": "Mistral AI",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/61f52035-354a-47e8-8e16-1f259650bb17",
+      "observed_behavior": "Language and theme are grouped under preferences.",
+      "interpretation": "Use predictable preference groups.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "account",
+      "product": "Sentry",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/890b184a-c629-481a-b975-df0e4749e450",
+      "observed_behavior": "Settings rows pair descriptions with language and theme controls.",
+      "interpretation": "Explain settings next to their controls.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "system_states",
+      "product": "Steep",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/c70f80de-5c92-4044-b3b5-b44b819647b9",
+      "observed_behavior": "A connection failure notice and Retry action appear near a form.",
+      "interpretation": "Place recovery near the affected operation.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "system_states",
+      "product": "Zoom",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/d49906e1-327c-4fa7-8159-cdbb1a573ce7",
+      "observed_behavior": "A meeting interruption dialog offers Retry and Leave.",
+      "interpretation": "Keep recovery and abandonment distinct.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "system_states",
+      "product": "Asana",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/8551be3e-e992-4933-bde7-64f6a2c6c3c8",
+      "observed_behavior": "Notification activity is grouped by time with unread markers.",
+      "interpretation": "Group notifications and preserve read state.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "account",
+      "product": "Tana",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/b27499c8-03d4-4894-a25d-4d7f5c6630b6",
+      "observed_behavior": "Credential error is inside the sign-in form above retained fields.",
+      "interpretation": "Keep sign-in recovery close to entered data.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "calls",
+      "product": "Productboard",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/8deb8a82-6126-4283-a1ba-314b49f7b392",
+      "observed_behavior": "Customer call appears as feedback content rather than an active call.",
+      "interpretation": "Does not support active-call design.",
+      "adopt_or_reject": "reject"
+    },
+    {
+      "group_id": "operations",
+      "product": "Retool",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/e06cf175-5a06-4564-9de4-c142ff1f52d3",
+      "observed_behavior": "Transaction dashboard is inside an editor with a configuration warning.",
+      "interpretation": "Exclude builder UI from finished app references.",
+      "adopt_or_reject": "reject"
+    },
+    {
+      "group_id": "aviation_dashboard",
+      "product": "KAYAK",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/38c39e03-cc27-43c1-b13f-fc3a856da8d2",
+      "observed_behavior": "A travel illustration sits beside the overview action above trip content.",
+      "interpretation": "Pair an original aircraft illustration with the action to open agent inquiries.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "aviation_dashboard",
+      "product": "Navan",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/348c420b-e9da-49b7-a35f-daec25a759ce",
+      "observed_behavior": "Trip rows use prominent travel imagery with compact dates and management actions.",
+      "interpretation": "Use a stronger travel identity while keeping operational information readable.",
+      "adopt_or_reject": "adopt"
+    },
+    {
+      "group_id": "illustrated_dashboard",
+      "product": "hilos",
+      "platform": "web",
+      "mobbin_screen_url": "https://mobbin.com/screens/f9ecbab2-b89c-47d9-9411-40f679555408",
+      "observed_behavior": "The home screen combines a welcome illustration, summary values and work lists.",
+      "interpretation": "Combine expressive original art with an actionable agent overview.",
+      "adopt_or_reject": "adopt"
+    }
+  ]
+}

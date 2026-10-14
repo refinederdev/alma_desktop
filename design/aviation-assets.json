@@ -1,0 +1,21 @@
+{
+  "generator": "Built-in imagegen",
+  "created_on": "2026-10-14",
+  "assets": [
+    {
+      "name": "plane-v2",
+      "destination": "assets/images/aviation/plane-v2.png",
+      "prompt": "Use case: stylized-concept. Asset type: polished 3D illustration for a modern travel-agent desktop dashboard. Style: premium tactile 3D product render, smooth glossy porcelain and satin anodized cobalt blue, restrained soft lavender accents, carefully modeled rounded edges, studio lighting from upper left, subtle ambient contact shadow belonging only to the object. Palette: porcelain white, vivid cobalt #315EFF, periwinkle #BACBFF, tiny silver details. Composition: centered single object, three-quarter isometric view, complete silhouette with generous transparent margins. Actual transparent background. No text, letters, logos, watermark, border, square tile, background scenery or typography. Subject: a beautiful stylized passenger jet with porcelain white fuselage, two underwing engines, detailed cockpit windows and cobalt tail and wing tips. Nose points toward the upper right, banking gently upward. Airplane takes up 80 percent of a landscape composition; elegant realistic proportions and beautifully refined geometry. This is a hero asset which will be animated along a flight path in Flutter."
+    },
+    {
+      "name": "headset-v2",
+      "destination": "assets/images/aviation/headset-v2.png",
+      "prompt": "Use case: stylized-concept. Asset type: polished 3D illustration for a modern travel-agent desktop dashboard. Style: premium tactile 3D product render, smooth glossy porcelain and satin anodized cobalt blue, restrained soft lavender accents, carefully modeled rounded edges, studio lighting from upper left, subtle ambient contact shadow belonging only to the object. Palette: porcelain white, vivid cobalt #315EFF, periwinkle #BACBFF, tiny silver details. Composition: centered single object, three-quarter isometric view, complete silhouette with generous transparent margins. Actual transparent background. No text, letters, logos, watermark, border, square tile, background scenery or typography. Subject: a sophisticated customer-support headset with soft cobalt ear cups, porcelain headband and silver microphone arm, alongside one small frosted lavender speech bubble. A compact square illustration, large clear silhouette readable at 64 pixels."
+    },
+    {
+      "name": "luggage-v2",
+      "destination": "assets/images/aviation/luggage-v2.png",
+      "prompt": "Use case: stylized-concept. Asset type: polished 3D illustration for a modern travel-agent desktop dashboard. Style: premium tactile 3D product render, smooth glossy porcelain and satin anodized cobalt blue, restrained soft lavender accents, carefully modeled rounded edges, studio lighting from upper left, subtle ambient contact shadow belonging only to the object. Palette: porcelain white, vivid cobalt #315EFF, periwinkle #BACBFF, tiny silver details. Composition: centered single object, three-quarter isometric view, complete silhouette with generous transparent margins. Actual transparent background. No text, letters, logos, watermark, border, square tile, background scenery or typography. Subject: a rounded cobalt hard-shell travel suitcase with porcelain handle, silver wheels and a small floating glossy white location pin accented with cobalt. A compact square illustration, large clear silhouette readable at 64 pixels."
+    }
+  ]
+}

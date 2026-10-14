@@ -1,0 +1,747 @@
+{
+  "provider": "Mobbin MCP",
+  "researched_on": "2026-10-14",
+  "intent": "Rebuild a desktop CRM for travel agents around customer inquiries, WhatsApp conversations, deal ownership and calling.",
+  "searches": [
+    {
+      "group": "inbox",
+      "query": "Shared customer support inbox with conversation list, selected conversation, reply composer and customer details side panel",
+      "screens": [
+        {
+          "id": "8fb596cd-1ad3-4a18-9e02-9cbbe52a2d4e",
+          "image_url": "https://mobbin.com/api/mcp/short/wW7rRr9w",
+          "mobbin_url": "https://mobbin.com/screens/8fb596cd-1ad3-4a18-9e02-9cbbe52a2d4e",
+          "app_name": "Intercom",
+          "platform": "web"
+        },
+        {
+          "id": "db1a5cad-1e3d-428f-ab61-35ca043e0dbc",
+          "image_url": "https://mobbin.com/api/mcp/short/BrEAvbcH",
+          "mobbin_url": "https://mobbin.com/screens/db1a5cad-1e3d-428f-ab61-35ca043e0dbc",
+          "app_name": "Plain",
+          "platform": "web"
+        },
+        {
+          "id": "f985d16d-1b69-4cfc-8c6c-c3b74183ca83",
+          "image_url": "https://mobbin.com/api/mcp/short/zZ6dK47u",
+          "mobbin_url": "https://mobbin.com/screens/f985d16d-1b69-4cfc-8c6c-c3b74183ca83",
+          "app_name": "Featurebase",
+          "platform": "web"
+        },
+        {
+          "id": "3109dd20-8750-44a6-9d6a-397ebb357695",
+          "image_url": "https://mobbin.com/api/mcp/short/PBbUUXXQ",
+          "mobbin_url": "https://mobbin.com/screens/3109dd20-8750-44a6-9d6a-397ebb357695",
+          "app_name": "Whop",
+          "platform": "web"
+        },
+        {
+          "id": "bb060581-ac47-4695-afca-50a9eb6bf9c2",
+          "image_url": "https://mobbin.com/api/mcp/short/nYj5LSHY",
+          "mobbin_url": "https://mobbin.com/screens/bb060581-ac47-4695-afca-50a9eb6bf9c2",
+          "app_name": "Gorgias",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "deals",
+      "query": "CRM deals table showing customer names, owner, status, searchable records and filters",
+      "screens": [
+        {
+          "id": "df822c7c-4053-4fc9-b1dd-5008de412009",
+          "image_url": "https://mobbin.com/api/mcp/short/Gajb38sX",
+          "mobbin_url": "https://mobbin.com/screens/df822c7c-4053-4fc9-b1dd-5008de412009",
+          "app_name": "Zendesk",
+          "platform": "web"
+        },
+        {
+          "id": "4d75cae9-c1ce-4e1c-bbce-636424625f80",
+          "image_url": "https://mobbin.com/api/mcp/short/ZZ5s2fIB",
+          "mobbin_url": "https://mobbin.com/screens/4d75cae9-c1ce-4e1c-bbce-636424625f80",
+          "app_name": "Apollo",
+          "platform": "web"
+        },
+        {
+          "id": "dde08162-754a-469f-b4f6-901e4420e223",
+          "image_url": "https://mobbin.com/api/mcp/short/yWX0sFFb",
+          "mobbin_url": "https://mobbin.com/screens/dde08162-754a-469f-b4f6-901e4420e223",
+          "app_name": "folk",
+          "platform": "web"
+        },
+        {
+          "id": "f308bf7c-ceff-4018-9a19-68a8a6fc6073",
+          "image_url": "https://mobbin.com/api/mcp/short/AO448UDQ",
+          "mobbin_url": "https://mobbin.com/screens/f308bf7c-ceff-4018-9a19-68a8a6fc6073",
+          "app_name": "Zoho CRM",
+          "platform": "web"
+        },
+        {
+          "id": "6739614d-ffc5-4073-87bd-21de2cbeb640",
+          "image_url": "https://mobbin.com/api/mcp/short/ObvymdU3",
+          "mobbin_url": "https://mobbin.com/screens/6739614d-ffc5-4073-87bd-21de2cbeb640",
+          "app_name": "HubSpot",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "travel_context",
+      "query": "Travel trip details page showing itinerary dates, travelers and clear price summary",
+      "screens": [
+        {
+          "id": "6de40dce-e1bc-4ceb-bb93-1896b8264831",
+          "image_url": "https://mobbin.com/api/mcp/short/XLh3sADl",
+          "mobbin_url": "https://mobbin.com/screens/6de40dce-e1bc-4ceb-bb93-1896b8264831",
+          "app_name": "TravelPerk",
+          "platform": "web"
+        },
+        {
+          "id": "b5afe65f-4575-4b4b-b40e-ae3415d11008",
+          "image_url": "https://mobbin.com/api/mcp/short/H0lBGsPR",
+          "mobbin_url": "https://mobbin.com/screens/b5afe65f-4575-4b4b-b40e-ae3415d11008",
+          "app_name": "KAYAK",
+          "platform": "web"
+        },
+        {
+          "id": "1150156b-0222-4b2d-9962-3e4c9e81cd5a",
+          "image_url": "https://mobbin.com/api/mcp/short/KGU8op8r",
+          "mobbin_url": "https://mobbin.com/screens/1150156b-0222-4b2d-9962-3e4c9e81cd5a",
+          "app_name": "Navan",
+          "platform": "web"
+        },
+        {
+          "id": "4d9cbb1c-aca5-4f38-bd55-d95f22613ca0",
+          "image_url": "https://mobbin.com/api/mcp/short/pPpKBK4V",
+          "mobbin_url": "https://mobbin.com/screens/4d9cbb1c-aca5-4f38-bd55-d95f22613ca0",
+          "app_name": "Kiwi.com",
+          "platform": "web"
+        },
+        {
+          "id": "86d97059-94d3-4ab9-8f5f-895248c0cd2e",
+          "image_url": "https://mobbin.com/api/mcp/short/Ke6rnOWD",
+          "mobbin_url": "https://mobbin.com/screens/86d97059-94d3-4ab9-8f5f-895248c0cd2e",
+          "app_name": "Expedia",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "workspace",
+      "query": "Workspace global search dialog showing grouped customer or task results with keyboard shortcuts",
+      "screens": [
+        {
+          "id": "97f3400e-39b6-469b-b208-addb2d51e850",
+          "image_url": "https://mobbin.com/api/mcp/short/jAE7fg04",
+          "mobbin_url": "https://mobbin.com/screens/97f3400e-39b6-469b-b208-addb2d51e850",
+          "app_name": "Gumloop",
+          "platform": "web"
+        },
+        {
+          "id": "84169c57-5cd6-4495-bb71-93d37266f4c4",
+          "image_url": "https://mobbin.com/api/mcp/short/2kQ5DmkB",
+          "mobbin_url": "https://mobbin.com/screens/84169c57-5cd6-4495-bb71-93d37266f4c4",
+          "app_name": "Juicebox",
+          "platform": "web"
+        },
+        {
+          "id": "9c45e8ef-bc96-4b1c-bd22-f49b9118a7c3",
+          "image_url": "https://mobbin.com/api/mcp/short/X02lEVfA",
+          "mobbin_url": "https://mobbin.com/screens/9c45e8ef-bc96-4b1c-bd22-f49b9118a7c3",
+          "app_name": "Langdock",
+          "platform": "web"
+        },
+        {
+          "id": "f5257ee3-002b-47b2-8d04-f825ba22dc4d",
+          "image_url": "https://mobbin.com/api/mcp/short/Hg1XBAz7",
+          "mobbin_url": "https://mobbin.com/screens/f5257ee3-002b-47b2-8d04-f825ba22dc4d",
+          "app_name": "Databricks",
+          "platform": "web"
+        },
+        {
+          "id": "e6758c5f-caa7-4a35-b85f-4f11031526b8",
+          "image_url": "https://mobbin.com/api/mcp/short/KzhJXN3G",
+          "mobbin_url": "https://mobbin.com/screens/e6758c5f-caa7-4a35-b85f-4f11031526b8",
+          "app_name": "HoneyBook",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "calls",
+      "query": "Call history list with missed incoming calls and a visible selected call or customer detail panel",
+      "screens": [
+        {
+          "id": "e25dbcd8-8ca3-4c60-ae41-6eea865081a6",
+          "image_url": "https://mobbin.com/api/mcp/short/EqlsqdSm",
+          "mobbin_url": "https://mobbin.com/screens/e25dbcd8-8ca3-4c60-ae41-6eea865081a6",
+          "app_name": "Campsite",
+          "platform": "web"
+        },
+        {
+          "id": "344a79cd-4663-471c-b710-dd920abd0718",
+          "image_url": "https://mobbin.com/api/mcp/short/wqJyin8v",
+          "mobbin_url": "https://mobbin.com/screens/344a79cd-4663-471c-b710-dd920abd0718",
+          "app_name": "HubSpot",
+          "platform": "web"
+        },
+        {
+          "id": "ecc7a806-079a-4308-be22-a6332ab550cf",
+          "image_url": "https://mobbin.com/api/mcp/short/mbEZesXf",
+          "mobbin_url": "https://mobbin.com/screens/ecc7a806-079a-4308-be22-a6332ab550cf",
+          "app_name": "Lightfield",
+          "platform": "web"
+        },
+        {
+          "id": "8c875cb9-3095-4047-afce-c0e89038dfa9",
+          "image_url": "https://mobbin.com/api/mcp/short/vJDohuCX",
+          "mobbin_url": "https://mobbin.com/screens/8c875cb9-3095-4047-afce-c0e89038dfa9",
+          "app_name": "Unify",
+          "platform": "web"
+        },
+        {
+          "id": "8deb8a82-6126-4283-a1ba-314b49f7b392",
+          "image_url": "https://mobbin.com/api/mcp/short/iZuFNwDv",
+          "mobbin_url": "https://mobbin.com/screens/8deb8a82-6126-4283-a1ba-314b49f7b392",
+          "app_name": "Productboard",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "operations",
+      "query": "Operational activity dashboard with payment status table and clear numerical summaries",
+      "screens": [
+        {
+          "id": "f576b06e-b290-4864-a0be-2d753324fd1d",
+          "image_url": "https://mobbin.com/api/mcp/short/WYS5xDeO",
+          "mobbin_url": "https://mobbin.com/screens/f576b06e-b290-4864-a0be-2d753324fd1d",
+          "app_name": "Stripe",
+          "platform": "web"
+        },
+        {
+          "id": "87c3379b-2f64-40fd-b0d6-bbf30afd8985",
+          "image_url": "https://mobbin.com/api/mcp/short/ubiby0qg",
+          "mobbin_url": "https://mobbin.com/screens/87c3379b-2f64-40fd-b0d6-bbf30afd8985",
+          "app_name": "Upwork",
+          "platform": "web"
+        },
+        {
+          "id": "36f40fc9-a61d-4d4b-b4b0-dbb7766d994c",
+          "image_url": "https://mobbin.com/api/mcp/short/GYQE8QBG",
+          "mobbin_url": "https://mobbin.com/screens/36f40fc9-a61d-4d4b-b4b0-dbb7766d994c",
+          "app_name": "HubSpot",
+          "platform": "web"
+        },
+        {
+          "id": "e06cf175-5a06-4564-9de4-c142ff1f52d3",
+          "image_url": "https://mobbin.com/api/mcp/short/kx3GIiH9",
+          "mobbin_url": "https://mobbin.com/screens/e06cf175-5a06-4564-9de4-c142ff1f52d3",
+          "app_name": "Retool",
+          "platform": "web"
+        },
+        {
+          "id": "86a99ed6-787f-4a21-89e3-741c5162723d",
+          "image_url": "https://mobbin.com/api/mcp/short/jmvITEYO",
+          "mobbin_url": "https://mobbin.com/screens/86a99ed6-787f-4a21-89e3-741c5162723d",
+          "app_name": "Deel",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "account",
+      "query": "Account preferences screen with language selection and light or dark appearance controls organized into labeled settings",
+      "screens": [
+        {
+          "id": "61f52035-354a-47e8-8e16-1f259650bb17",
+          "image_url": "https://mobbin.com/api/mcp/short/Vf1VOZ5b",
+          "mobbin_url": "https://mobbin.com/screens/61f52035-354a-47e8-8e16-1f259650bb17",
+          "app_name": "Mistral AI",
+          "platform": "web"
+        },
+        {
+          "id": "890b184a-c629-481a-b975-df0e4749e450",
+          "image_url": "https://mobbin.com/api/mcp/short/1EtiiquD",
+          "mobbin_url": "https://mobbin.com/screens/890b184a-c629-481a-b975-df0e4749e450",
+          "app_name": "Sentry",
+          "platform": "web"
+        },
+        {
+          "id": "69ed010f-6234-4e63-9d9e-7ca035e30c5e",
+          "image_url": "https://mobbin.com/api/mcp/short/k9Ltm0w3",
+          "mobbin_url": "https://mobbin.com/screens/69ed010f-6234-4e63-9d9e-7ca035e30c5e",
+          "app_name": "Duolingo",
+          "platform": "web"
+        },
+        {
+          "id": "3769a6ba-d681-42f0-964b-6ec93549c632",
+          "image_url": "https://mobbin.com/api/mcp/short/fcQGfd6b",
+          "mobbin_url": "https://mobbin.com/screens/3769a6ba-d681-42f0-964b-6ec93549c632",
+          "app_name": "Luma",
+          "platform": "web"
+        },
+        {
+          "id": "5d3efea4-6e80-4fb7-9ccb-a6586d77a189",
+          "image_url": "https://mobbin.com/api/mcp/short/uiROBNQP",
+          "mobbin_url": "https://mobbin.com/screens/5d3efea4-6e80-4fb7-9ccb-a6586d77a189",
+          "app_name": "Podia",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "system_states",
+      "query": "Application connection error screen or banner explaining a network problem and offering a retry action",
+      "screens": [
+        {
+          "id": "e5069b49-767a-4c2f-a3f2-6676a13f7b54",
+          "image_url": "https://mobbin.com/api/mcp/short/0BSr9F9h",
+          "mobbin_url": "https://mobbin.com/screens/e5069b49-767a-4c2f-a3f2-6676a13f7b54",
+          "app_name": "Google Meet",
+          "platform": "web"
+        },
+        {
+          "id": "c70f80de-5c92-4044-b3b5-b44b819647b9",
+          "image_url": "https://mobbin.com/api/mcp/short/bVCwyY8p",
+          "mobbin_url": "https://mobbin.com/screens/c70f80de-5c92-4044-b3b5-b44b819647b9",
+          "app_name": "Steep",
+          "platform": "web"
+        },
+        {
+          "id": "d49906e1-327c-4fa7-8159-cdbb1a573ce7",
+          "image_url": "https://mobbin.com/api/mcp/short/kkUOpRtI",
+          "mobbin_url": "https://mobbin.com/screens/d49906e1-327c-4fa7-8159-cdbb1a573ce7",
+          "app_name": "Zoom",
+          "platform": "web"
+        },
+        {
+          "id": "f10e8de9-fc45-47d7-8ada-238f1ea8d062",
+          "image_url": "https://mobbin.com/api/mcp/short/F8rXVele",
+          "mobbin_url": "https://mobbin.com/screens/f10e8de9-fc45-47d7-8ada-238f1ea8d062",
+          "app_name": "Dropbox Dash",
+          "platform": "web"
+        },
+        {
+          "id": "82d709b7-6d76-435e-af8e-47b52f90b3d4",
+          "image_url": "https://mobbin.com/api/mcp/short/9cNhYPDG",
+          "mobbin_url": "https://mobbin.com/screens/82d709b7-6d76-435e-af8e-47b52f90b3d4",
+          "app_name": "Lyssna",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "calls_mobile",
+      "query": "WhatsApp call history showing incoming, outgoing and missed calls with customer names and call back actions",
+      "screens": [
+        {
+          "id": "bf9976bc-0cd1-4a50-914d-9b1209115787",
+          "image_url": "https://mobbin.com/api/mcp/short/hmps9jBZ",
+          "mobbin_url": "https://mobbin.com/screens/bf9976bc-0cd1-4a50-914d-9b1209115787",
+          "app_name": "WhatsApp",
+          "platform": "ios"
+        },
+        {
+          "id": "74fc16bd-8d87-4540-ac6d-95bdc995e68d",
+          "image_url": "https://mobbin.com/api/mcp/short/JIx4QQnz",
+          "mobbin_url": "https://mobbin.com/screens/74fc16bd-8d87-4540-ac6d-95bdc995e68d",
+          "app_name": "WhatsApp",
+          "platform": "ios"
+        },
+        {
+          "id": "277a78f7-e27f-4391-aa1b-a99630af6e98",
+          "image_url": "https://mobbin.com/api/mcp/short/k2xfEarO",
+          "mobbin_url": "https://mobbin.com/screens/277a78f7-e27f-4391-aa1b-a99630af6e98",
+          "app_name": "WhatsApp",
+          "platform": "ios"
+        },
+        {
+          "id": "3e57b633-da02-4ad5-9ffe-98990878cffc",
+          "image_url": "https://mobbin.com/api/mcp/short/7NRcEDjQ",
+          "mobbin_url": "https://mobbin.com/screens/3e57b633-da02-4ad5-9ffe-98990878cffc",
+          "app_name": "WhatsApp",
+          "platform": "ios"
+        },
+        {
+          "id": "f3a60dd9-5f1d-4b78-a72e-c1fed3224353",
+          "image_url": "https://mobbin.com/api/mcp/short/bX44iJQ9",
+          "mobbin_url": "https://mobbin.com/screens/f3a60dd9-5f1d-4b78-a72e-c1fed3224353",
+          "app_name": "WhatsApp",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "group": "calls_active",
+      "query": "Active voice call interface showing participant identity, elapsed time, microphone mute and end call controls",
+      "screens": [
+        {
+          "id": "1dc157f3-7617-4ad0-b680-d957327cfc23",
+          "image_url": "https://mobbin.com/api/mcp/short/b4M2eBHV",
+          "mobbin_url": "https://mobbin.com/screens/1dc157f3-7617-4ad0-b680-d957327cfc23",
+          "app_name": "Delphi",
+          "platform": "web"
+        },
+        {
+          "id": "cddafed7-88a6-4122-be08-3959b3629313",
+          "image_url": "https://mobbin.com/api/mcp/short/zIPJRsE7",
+          "mobbin_url": "https://mobbin.com/screens/cddafed7-88a6-4122-be08-3959b3629313",
+          "app_name": "Telegram",
+          "platform": "web"
+        },
+        {
+          "id": "8e1fb2d5-4b3c-44ab-a104-cc23054d1b6f",
+          "image_url": "https://mobbin.com/api/mcp/short/GbX6e1PN",
+          "mobbin_url": "https://mobbin.com/screens/8e1fb2d5-4b3c-44ab-a104-cc23054d1b6f",
+          "app_name": "ElevenLabs",
+          "platform": "web"
+        },
+        {
+          "id": "f574f80f-7288-4178-a940-be88f29d211f",
+          "image_url": "https://mobbin.com/api/mcp/short/eLUts7VH",
+          "mobbin_url": "https://mobbin.com/screens/f574f80f-7288-4178-a940-be88f29d211f",
+          "app_name": "Google Meet",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "notifications",
+      "query": "Notification inbox with unread activity grouped into a list and a detail view",
+      "screens": [
+        {
+          "id": "8551be3e-e992-4933-bde7-64f6a2c6c3c8",
+          "image_url": "https://mobbin.com/api/mcp/short/hK0UdGEn",
+          "mobbin_url": "https://mobbin.com/screens/8551be3e-e992-4933-bde7-64f6a2c6c3c8",
+          "app_name": "Asana",
+          "platform": "web"
+        },
+        {
+          "id": "f73ef774-f449-42d0-a86b-519cfc981700",
+          "image_url": "https://mobbin.com/api/mcp/short/0lnEbMcj",
+          "mobbin_url": "https://mobbin.com/screens/f73ef774-f449-42d0-a86b-519cfc981700",
+          "app_name": "Meetup",
+          "platform": "web"
+        },
+        {
+          "id": "6491316f-ad0b-453f-a15a-b77fcd9f416e",
+          "image_url": "https://mobbin.com/api/mcp/short/HmXsOemC",
+          "mobbin_url": "https://mobbin.com/screens/6491316f-ad0b-453f-a15a-b77fcd9f416e",
+          "app_name": "komoot",
+          "platform": "web"
+        },
+        {
+          "id": "f1374e47-4168-46b0-baab-445916244ac6",
+          "image_url": "https://mobbin.com/api/mcp/short/fcDUsJ4I",
+          "mobbin_url": "https://mobbin.com/screens/f1374e47-4168-46b0-baab-445916244ac6",
+          "app_name": "ClickUp",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "signin",
+      "query": "Sign in form with email and password fields showing an inline validation error and a clear submit action",
+      "screens": [
+        {
+          "id": "b27499c8-03d4-4894-a25d-4d7f5c6630b6",
+          "image_url": "https://mobbin.com/api/mcp/short/AtI40EoU",
+          "mobbin_url": "https://mobbin.com/screens/b27499c8-03d4-4894-a25d-4d7f5c6630b6",
+          "app_name": "Tana",
+          "platform": "web"
+        },
+        {
+          "id": "0348b8c6-05a9-4e00-978a-53425e1d8c69",
+          "image_url": "https://mobbin.com/api/mcp/short/u7ur2cpg",
+          "mobbin_url": "https://mobbin.com/screens/0348b8c6-05a9-4e00-978a-53425e1d8c69",
+          "app_name": "Sentry",
+          "platform": "web"
+        },
+        {
+          "id": "b9278f30-6fbc-443f-8379-6bfd0012dc9a",
+          "image_url": "https://mobbin.com/api/mcp/short/hicbHdmp",
+          "mobbin_url": "https://mobbin.com/screens/b9278f30-6fbc-443f-8379-6bfd0012dc9a",
+          "app_name": "Cloudflare",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "flow_assignment",
+      "query": "Assigning a customer conversation to another teammate from an inbox and returning to the conversation",
+      "page": 1,
+      "has_next_page": true,
+      "flows": [
+        {
+          "id": "349bfcd8-375a-406a-a39a-92342a3249b5",
+          "name": "Assigning a conversation",
+          "actions": [
+            "Editing & Updating"
+          ],
+          "mobbin_url": "https://mobbin.com/flows/349bfcd8-375a-406a-a39a-92342a3249b5",
+          "app_name": "Front",
+          "platform": "web",
+          "screen_count": 3,
+          "screens": [
+            {
+              "screen_id": "e1fbb598-ea2f-4f28-b02c-0af2e870e250",
+              "image_url": "https://mobbin.com/api/mcp/short/UYi3HotR",
+              "position": 1
+            },
+            {
+              "screen_id": "3258fa83-bf07-454c-aeb7-a0db0261fdd7",
+              "image_url": "https://mobbin.com/api/mcp/short/qVUVJ3ri",
+              "position": 2
+            },
+            {
+              "screen_id": "cd387bc8-9508-40e1-a625-be7d57924597",
+              "image_url": "https://mobbin.com/api/mcp/short/yepelJG5",
+              "position": 3
+            }
+          ]
+        },
+        {
+          "id": "c1ddd320-cd59-40e8-8d91-70cdd93fc42f",
+          "name": "Assigning an email",
+          "actions": [
+            "Selecting & Choosing"
+          ],
+          "mobbin_url": "https://mobbin.com/flows/c1ddd320-cd59-40e8-8d91-70cdd93fc42f",
+          "app_name": "Front",
+          "platform": "web",
+          "screen_count": 3,
+          "screens": [
+            {
+              "screen_id": "10fd48c6-a4f8-48de-b9a5-bbaeb4bb341a",
+              "image_url": "https://mobbin.com/api/mcp/short/7qdlbvTJ",
+              "position": 1
+            },
+            {
+              "screen_id": "b665d037-901c-4022-a859-c94cb8b0962b",
+              "image_url": "https://mobbin.com/api/mcp/short/lTmBy20i",
+              "position": 2
+            },
+            {
+              "screen_id": "d2240fb1-33cc-49d9-8f9e-fc742065d98c",
+              "image_url": "https://mobbin.com/api/mcp/short/fizfN1wz",
+              "position": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "flow_attachment",
+      "query": "Attaching a file to a reply in a customer support conversation and sending the reply",
+      "page": 1,
+      "has_next_page": true,
+      "flows": [
+        {
+          "id": "8b1fe24d-8d6f-408f-ad82-a9a8fbfecb5d",
+          "name": "Attaching files",
+          "actions": [
+            "Uploading & Downloading"
+          ],
+          "mobbin_url": "https://mobbin.com/flows/8b1fe24d-8d6f-408f-ad82-a9a8fbfecb5d",
+          "app_name": "Plain",
+          "platform": "web",
+          "screen_count": 2,
+          "screens": [
+            {
+              "screen_id": "f0cafdd6-e88c-466e-96ad-cb150883489b",
+              "image_url": "https://mobbin.com/api/mcp/short/yBh3wHTS",
+              "position": 1
+            },
+            {
+              "screen_id": "76aa079b-ff20-4f8a-9294-208fb9f4d469",
+              "image_url": "https://mobbin.com/api/mcp/short/VteFoe7X",
+              "position": 2
+            }
+          ]
+        },
+        {
+          "id": "3f70d88f-8c7b-4bad-85db-8e1c208686db",
+          "name": "Adding an attachment",
+          "actions": [
+            "Uploading & Downloading"
+          ],
+          "mobbin_url": "https://mobbin.com/flows/3f70d88f-8c7b-4bad-85db-8e1c208686db",
+          "app_name": "Zendesk",
+          "platform": "web",
+          "screen_count": 2,
+          "screens": [
+            {
+              "screen_id": "f76a2868-fbd1-4e29-941b-c6d57343cba8",
+              "image_url": "https://mobbin.com/api/mcp/short/D4BKQbfR",
+              "position": 1
+            },
+            {
+              "screen_id": "a18a21ab-32d1-41a6-9ec7-9d29f577c3d5",
+              "image_url": "https://mobbin.com/api/mcp/short/eMhXhhPi",
+              "position": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "flow_reply",
+      "query": "Writing and sending a reply in a customer support conversation",
+      "page": 1,
+      "has_next_page": true,
+      "flows": [
+        {
+          "id": "27b1d962-dee6-4cbb-ba51-f3d667477e9d",
+          "name": "Sending a message",
+          "actions": [
+            "Chatting & Sending Messages"
+          ],
+          "mobbin_url": "https://mobbin.com/flows/27b1d962-dee6-4cbb-ba51-f3d667477e9d",
+          "app_name": "Intercom",
+          "platform": "web",
+          "screen_count": 6,
+          "screens": [
+            {
+              "screen_id": "f7a70d0e-bb91-4027-a451-d086766ed416",
+              "image_url": "https://mobbin.com/api/mcp/short/AHyyeznF",
+              "position": 1
+            },
+            {
+              "screen_id": "f726bb63-e1da-4583-8ad6-957b90047812",
+              "image_url": "https://mobbin.com/api/mcp/short/48Wnv3zu",
+              "position": 2
+            },
+            {
+              "screen_id": "6651eeee-af04-4b98-a423-cd75800b43f1",
+              "image_url": "https://mobbin.com/api/mcp/short/RbwGwZKu",
+              "position": 3
+            },
+            {
+              "screen_id": "c638c9e4-d6a4-40a3-a77a-7fab190270e6",
+              "image_url": "https://mobbin.com/api/mcp/short/oNbRSxPA",
+              "position": 4
+            },
+            {
+              "screen_id": "7d888da9-c41c-4130-aa8e-1d48326b910d",
+              "image_url": "https://mobbin.com/api/mcp/short/RC9ntcs7",
+              "position": 5
+            },
+            {
+              "screen_id": "c198527c-2743-49dd-b795-9890dae82ec0",
+              "image_url": "https://mobbin.com/api/mcp/short/98dlEY99",
+              "position": 6
+            }
+          ]
+        },
+        {
+          "id": "5fec3819-96c1-44e2-9ecb-465953bcaf77",
+          "name": "Replying to a message",
+          "actions": [
+            "Chatting & Sending Messages",
+            "Uploading & Downloading"
+          ],
+          "mobbin_url": "https://mobbin.com/flows/5fec3819-96c1-44e2-9ecb-465953bcaf77",
+          "app_name": "GoDaddy",
+          "platform": "web",
+          "screen_count": 5,
+          "screens": [
+            {
+              "screen_id": "33c8bff5-ee87-46f2-913d-39dd69084688",
+              "image_url": "https://mobbin.com/api/mcp/short/3lpl2mGg",
+              "position": 1
+            },
+            {
+              "screen_id": "ba18dfe4-fa4a-4498-b8eb-2d75587fda8b",
+              "image_url": "https://mobbin.com/api/mcp/short/7P6uVQlm",
+              "position": 2
+            },
+            {
+              "screen_id": "9a6e34bb-ffd3-448a-9142-ba9b79e2f510",
+              "image_url": "https://mobbin.com/api/mcp/short/4WlkDmTr",
+              "position": 3
+            },
+            {
+              "screen_id": "81efa27a-ce72-44da-a2db-8c0e36d71ce2",
+              "image_url": "https://mobbin.com/api/mcp/short/kNBzxMSf",
+              "position": 4
+            },
+            {
+              "screen_id": "2f30919f-bb14-4e70-8b9a-5b05d892f024",
+              "image_url": "https://mobbin.com/api/mcp/short/bWCgCfVJ",
+              "position": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "aviation_dashboard",
+      "query": "Travel management home dashboard showing upcoming travel, an overview of activity and a prominent illustrated travel header",
+      "screens": [
+        {
+          "id": "348c420b-e9da-49b7-a35f-daec25a759ce",
+          "image_url": "https://mobbin.com/api/mcp/short/V9nH5hpo",
+          "mobbin_url": "https://mobbin.com/screens/348c420b-e9da-49b7-a35f-daec25a759ce",
+          "app_name": "Navan",
+          "platform": "web"
+        },
+        {
+          "id": "07949c28-029a-446e-ba49-e660a942b991",
+          "image_url": "https://mobbin.com/api/mcp/short/tbV28F2T",
+          "mobbin_url": "https://mobbin.com/screens/07949c28-029a-446e-ba49-e660a942b991",
+          "app_name": "Tripadvisor",
+          "platform": "web"
+        },
+        {
+          "id": "af84b150-7a2a-40bc-bb3d-9213a63e6e2d",
+          "image_url": "https://mobbin.com/api/mcp/short/8fbEzegH",
+          "mobbin_url": "https://mobbin.com/screens/af84b150-7a2a-40bc-bb3d-9213a63e6e2d",
+          "app_name": "TravelPerk",
+          "platform": "web"
+        },
+        {
+          "id": "38c39e03-cc27-43c1-b13f-fc3a856da8d2",
+          "image_url": "https://mobbin.com/api/mcp/short/qcEXdd44",
+          "mobbin_url": "https://mobbin.com/screens/38c39e03-cc27-43c1-b13f-fc3a856da8d2",
+          "app_name": "KAYAK",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "group": "illustrated_dashboard",
+      "query": "Dashboard home with a welcoming illustrated header, summary metrics and a recent activity list",
+      "screens": [
+        {
+          "id": "f9ecbab2-b89c-47d9-9411-40f679555408",
+          "image_url": "https://mobbin.com/api/mcp/short/trD2kvEY",
+          "mobbin_url": "https://mobbin.com/screens/f9ecbab2-b89c-47d9-9411-40f679555408",
+          "app_name": "hilos",
+          "platform": "web"
+        },
+        {
+          "id": "045bc30b-c912-4e0a-98a9-51be8e9330c8",
+          "image_url": "https://mobbin.com/api/mcp/short/eYclIJQt",
+          "mobbin_url": "https://mobbin.com/screens/045bc30b-c912-4e0a-98a9-51be8e9330c8",
+          "app_name": "Hotjar",
+          "platform": "web"
+        },
+        {
+          "id": "6fb3cd38-c06b-4155-a8d7-1270ff15d5ab",
+          "image_url": "https://mobbin.com/api/mcp/short/Ua6Iar0z",
+          "mobbin_url": "https://mobbin.com/screens/6fb3cd38-c06b-4155-a8d7-1270ff15d5ab",
+          "app_name": "Fireflies",
+          "platform": "web"
+        },
+        {
+          "id": "34d0f00d-1ca1-4c73-b388-14b96f0b88a9",
+          "image_url": "https://mobbin.com/api/mcp/short/WqUOpv7K",
+          "mobbin_url": "https://mobbin.com/screens/34d0f00d-1ca1-4c73-b388-14b96f0b88a9",
+          "app_name": "Bonsai",
+          "platform": "web"
+        }
+      ]
+    }
+  ]
+}

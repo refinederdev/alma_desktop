@@ -10,12 +10,16 @@ Work branch: `design/travel-agent-ui-rebuild`. Started 14 October 2026.
 
 ## Current stage
 
-The branch and functional audit are complete. Mobbin MCP is registered at its
-official endpoint, `https://api.mobbin.com/mcp`, and OAuth login succeeded.
-The active chat still reports the server as unknown, so its tool session must
-refresh before research can run. Screen research, visual direction, tokens,
-typography, components and replacement screens remain to be built in that order.
-No existing screen has been removed yet.
+The branch, functional audit and initial Mobbin MCP research are complete.
+The research covers 64 screen results and six flows. The aviation dashboard,
+original 3D assets, plane animations, semantic tokens, English and Arabic
+typography and component set are implemented in an interactive catalog. Production screen replacement,
+backend integration and legacy removal are the next stages.
+
+Read [the research findings](research-findings.md), inspect
+[the local reference board](research-board.html), or run
+[the design system catalog](design-system.md). No existing screen has been
+removed yet.
 
 Research must use Mobbin MCP. Public marketing pages do not count as screen
 research. Record inspected screen and flow URLs, rather than attributing imagined
@@ -205,5 +209,5 @@ remain functional, and any integration differences are recorded.
 Mobbin's [official CLI setup](https://docs.mobbin.com/mcp/clients/codex-cli)
 specifies the endpoint and OAuth login. Its
 [desktop setup](https://docs.mobbin.com/mcp/clients/codex-app) also supports a
-Mobbin connection through ChatGPT. Authorization is complete; the next session
-must expose Mobbin's screen and flow search tools before research can proceed.
+Mobbin connection through ChatGPT. The connection is authenticated and its screen
+and flow tools were used for this research.

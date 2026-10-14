@@ -66,6 +66,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/aviation/
     - assets/svgs/icons/
     - assets/svgs/general/
     - assets/icon/
@@ -73,6 +74,12 @@ flutter:
     - assets/gifs/success.gif
     - assets/sound/notifi.wav
   fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/agent/plus-jakarta-sans/PlusJakartaSans.ttf
+    - family: NotoSansArabic
+      fonts:
+        - asset: assets/fonts/agent/noto-sans-arabic/NotoSansArabic.ttf
     - family: IBMPlexSansArabic
       fonts:
         - asset: assets/fonts/ibm/IBMPlexSansArabic-Thin.ttf

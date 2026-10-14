@@ -3,73 +3,207 @@
   "audience": "Travel agents working with customer inquiries through WhatsApp",
   "branch": "design/travel-agent-ui-rebuild",
   "research_provider": "Mobbin MCP",
-  "status": "authenticated_awaiting_tool_session_refresh",
+  "status": "aviation_direction_and_animated_dashboard_preview_implemented",
   "created_on": "2026-10-14",
   "existing_ui_as_reference": false,
   "evidence": [],
   "candidate_product_availability": "Must be verified through Mobbin MCP; these are search targets, not inspected references.",
-  "screen_target": {"minimum": 40, "maximum": 60, "priority": "Relevant complete flows over quantity"},
+  "screen_target": {
+    "minimum": 40,
+    "maximum": 60,
+    "priority": "Relevant complete flows over quantity"
+  },
   "groups": [
     {
       "id": "workspace",
       "task": "Navigate a dense desktop workspace without losing customer context",
-      "queries": ["desktop workspace sidebar split view", "CRM global search keyboard navigation"],
-      "candidate_products": ["Linear", "Attio", "Front"],
-      "inspect": ["navigation", "selected state", "collapsed navigation", "search results", "detail opening and closing"]
+      "queries": [
+        "desktop workspace sidebar split view",
+        "CRM global search keyboard navigation"
+      ],
+      "candidate_products": [
+        "Linear",
+        "Attio",
+        "Front"
+      ],
+      "inspect": [
+        "navigation",
+        "selected state",
+        "collapsed navigation",
+        "search results",
+        "detail opening and closing"
+      ]
     },
     {
       "id": "inbox",
       "task": "Triage inquiries and reply with customer details visible",
-      "queries": ["shared inbox conversation customer details", "customer support inbox assignment unread"],
-      "candidate_products": ["Intercom", "Front", "Zendesk"],
-      "inspect": ["conversation list", "unread state", "customer details", "composer", "sending", "send failure", "attachments"]
+      "queries": [
+        "shared inbox conversation customer details",
+        "customer support inbox assignment unread"
+      ],
+      "candidate_products": [
+        "Intercom",
+        "Front",
+        "Zendesk"
+      ],
+      "inspect": [
+        "conversation list",
+        "unread state",
+        "customer details",
+        "composer",
+        "sending",
+        "send failure",
+        "attachments"
+      ]
     },
     {
       "id": "deals",
       "task": "Review deal status and ownership and edit inquiry details",
-      "queries": ["CRM deals pipeline board table", "contact details owner assignment filters"],
-      "candidate_products": ["Attio", "Pipedrive", "HubSpot"],
-      "inspect": ["table density", "filters", "board", "edit panel", "transfer owner", "status transition", "failed update"]
+      "queries": [
+        "CRM deals pipeline board table",
+        "contact details owner assignment filters"
+      ],
+      "candidate_products": [
+        "Attio",
+        "Pipedrive",
+        "HubSpot"
+      ],
+      "inspect": [
+        "table density",
+        "filters",
+        "board",
+        "edit panel",
+        "transfer owner",
+        "status transition",
+        "failed update"
+      ]
     },
     {
       "id": "travel_context",
       "task": "Use clear travel vocabulary and readable customer request details",
-      "queries": ["travel itinerary trip details desktop", "travel booking dates travelers price summary"],
-      "candidate_products": ["Navan", "TravelPerk", "Airbnb", "Booking.com"],
-      "inspect": ["date readability", "traveler context", "trip summary", "price clarity", "document context"],
+      "queries": [
+        "travel itinerary trip details desktop",
+        "travel booking dates travelers price summary"
+      ],
+      "candidate_products": [
+        "Navan",
+        "TravelPerk",
+        "Airbnb",
+        "Booking.com"
+      ],
+      "inspect": [
+        "date readability",
+        "traveler context",
+        "trip summary",
+        "price clarity",
+        "document context"
+      ],
       "integration_limit": "Structured itinerary, ticketing and booking controls need additional domain contracts; research them without implying they exist in ALMA."
     },
     {
       "id": "calls",
       "task": "Answer calls, call back and manage active calls across the app",
-      "queries": ["desktop incoming call active call controls", "call history missed calls permission request"],
-      "candidate_products": ["OpenPhone", "Dialpad", "WhatsApp", "Microsoft Teams"],
-      "inspect": ["dialer", "incoming call", "connecting", "active call", "muted", "hang up", "permission failure", "missed history"]
+      "queries": [
+        "desktop incoming call active call controls",
+        "call history missed calls permission request"
+      ],
+      "candidate_products": [
+        "OpenPhone",
+        "Dialpad",
+        "WhatsApp",
+        "Microsoft Teams"
+      ],
+      "inspect": [
+        "dialer",
+        "incoming call",
+        "connecting",
+        "active call",
+        "muted",
+        "hang up",
+        "permission failure",
+        "missed history"
+      ]
     },
     {
       "id": "operations",
       "task": "Understand activity and financial context and decide what needs attention",
-      "queries": ["operations dashboard activity actionable list", "payment status summary pending table"],
-      "candidate_products": ["Ramp", "Stripe", "Mercury"],
-      "inspect": ["summary hierarchy", "numeric alignment", "status labels", "activity list", "empty data", "partial error"],
+      "queries": [
+        "operations dashboard activity actionable list",
+        "payment status summary pending table"
+      ],
+      "candidate_products": [
+        "Ramp",
+        "Stripe",
+        "Mercury"
+      ],
+      "inspect": [
+        "summary hierarchy",
+        "numeric alignment",
+        "status labels",
+        "activity list",
+        "empty data",
+        "partial error"
+      ],
       "integration_limit": "The desktop exposes payment summary fields, not a payment-processing contract."
     },
     {
       "id": "account",
       "task": "Sign in and manage profile, language and appearance",
-      "queries": ["desktop sign in email phone validation", "account settings profile language theme"],
-      "candidate_products": ["Slack", "Notion", "Linear"],
-      "inspect": ["sign in", "validation error", "loading", "profile", "language", "theme", "logout"]
+      "queries": [
+        "desktop sign in email phone validation",
+        "account settings profile language theme"
+      ],
+      "candidate_products": [
+        "Slack",
+        "Notion",
+        "Linear"
+      ],
+      "inspect": [
+        "sign in",
+        "validation error",
+        "loading",
+        "profile",
+        "language",
+        "theme",
+        "logout"
+      ]
     },
     {
       "id": "system_states",
       "task": "Recover from interruptions and understand notification and maintenance state",
-      "queries": ["desktop offline reconnect banner retry", "notification center empty state software update"],
-      "candidate_products": ["Slack", "Linear", "Dropbox"],
-      "inspect": ["notification center", "empty state", "offline notice", "retry", "update available", "update failure"]
+      "queries": [
+        "desktop offline reconnect banner retry",
+        "notification center empty state software update"
+      ],
+      "candidate_products": [
+        "Slack",
+        "Linear",
+        "Dropbox"
+      ],
+      "inspect": [
+        "notification center",
+        "empty state",
+        "offline notice",
+        "retry",
+        "update available",
+        "update failure"
+      ]
     }
   ],
-  "evidence_record_fields": ["group_id", "product", "platform", "mobbin_screen_url", "mobbin_flow_url", "inspected_state", "observed_behavior", "interpretation", "agent_task", "adopt_or_reject", "reason", "integration_constraint"],
+  "evidence_record_fields": [
+    "group_id",
+    "product",
+    "platform",
+    "mobbin_screen_url",
+    "mobbin_flow_url",
+    "inspected_state",
+    "observed_behavior",
+    "interpretation",
+    "agent_task",
+    "adopt_or_reject",
+    "reason",
+    "integration_constraint"
+  ],
   "research_exit_criteria": [
     "Verify candidate products and inspect actual screens through Mobbin MCP",
     "Compare at least two relevant products per group when available",
@@ -77,5 +211,9 @@
     "Record direct screen or flow links for every observation",
     "Select a coherent desktop direction suitable for Arabic and English",
     "Finalize visual tokens only after evidence synthesis"
-  ]
+  ],
+  "evidence_file": "evidence-matrix.json",
+  "results_file": "research-results.json",
+  "reviewed_screen_results": 64,
+  "reviewed_flows": 6
 }
