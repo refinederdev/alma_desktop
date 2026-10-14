@@ -13,8 +13,7 @@ import 'package:alma_desktop/features/calls/domain/entities/call_sessions_respon
 import 'package:alma_desktop/features/calls/domain/entities/ice_server.dart';
 import 'package:alma_desktop/features/calls/domain/entities/whatsapp_call.dart';
 import 'package:alma_desktop/features/calls/domain/usecases/calls_use_cases.dart';
-import 'package:alma_desktop/features/calls/presentation/widgets/active_call_dialog.dart';
-import 'package:alma_desktop/features/calls/presentation/widgets/incoming_call_dialog.dart';
+import 'package:alma_desktop/presentation/travel_calls.dart';
 import 'package:alma_desktop/features/calls/services/call_compliance_service.dart';
 import 'package:alma_desktop/features/calls/services/whatsapp_webrtc_service.dart';
 import 'package:alma_desktop/features/global/presentation/controllers/global_controller.dart';
@@ -1597,7 +1596,7 @@ class CallController extends GetxController {
     if (_isDialogOpen) return;
     _isDialogOpen = true;
     Get.dialog(
-      const IncomingCallDialog(),
+      const TravelCallOverlay(),
       barrierDismissible: false,
       barrierColor: Colors.black54,
     ).whenComplete(() {
@@ -1609,7 +1608,7 @@ class CallController extends GetxController {
     if (_isDialogOpen) return;
     _isDialogOpen = true;
     Get.dialog(
-      const ActiveCallDialog(),
+      const TravelCallOverlay(),
       barrierDismissible: false,
       barrierColor: Colors.black54,
     ).whenComplete(() {

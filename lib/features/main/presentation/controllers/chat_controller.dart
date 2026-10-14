@@ -82,6 +82,10 @@ class ChatController extends GetxController {
   String searchQuery = '';
   Deal? selectedDeal;
   DealMessage? editingMessage;
+  final Map<int, String> _draftText = {};
+  final Map<int, List<File>> _draftAttachments = {};
+  final Map<int, DealMessage> _draftEdits = {};
+  bool _restoringDraft = false;
   List<File> selectedAttachments = const [];
   String? dealsErrorMessage;
   String? messagesErrorMessage;
@@ -116,6 +120,7 @@ class ChatController extends GetxController {
   void onInit() {
     super.onInit();
     messagesScrollController.addListener(_onMessagesScroll);
+    messageController.addListener(_rememberDraft);
     loadDeals().then((_) => initializeReverb());
   }
 
@@ -129,6 +134,7 @@ class ChatController extends GetxController {
     }
     _reverbService?.dispose();
     messagesScrollController.removeListener(_onMessagesScroll);
+    messageController.removeListener(_rememberDraft);
     messageController.dispose();
     messagesScrollController.dispose();
     super.onClose();
@@ -418,6 +424,7 @@ class ChatController extends GetxController {
 
   void clearAttachment() {
     selectedAttachments = const [];
+    _rememberDraft();
     update();
   }
 
@@ -425,6 +432,7 @@ class ChatController extends GetxController {
     if (index < 0 || index >= selectedAttachments.length) return;
     final next = List<File>.from(selectedAttachments)..removeAt(index);
     selectedAttachments = next;
+    _rememberDraft();
     update();
   }
 
@@ -436,6 +444,7 @@ class ChatController extends GetxController {
       }
     }
     selectedAttachments = valid;
+    _rememberDraft();
   }
 
   bool isImageAttachment(File file) {
@@ -468,13 +477,21 @@ class ChatController extends GetxController {
 
   Future<void> selectDeal(Deal deal, {bool silentLoading = false}) async {
     if (selectedDeal?.id == deal.id && messages.isNotEmpty) {
+      selectedDeal = deal;
+      _upsertDealLocally(deal);
       _markDealAsRead(deal.id);
       update();
       return;
     }
 
     _upsertDealLocally(deal);
+    _rememberDraft();
     selectedDeal = deal;
+    _restoringDraft = true;
+    messageController.text = _draftText[deal.id] ?? '';
+    selectedAttachments = List.of(_draftAttachments[deal.id] ?? const <File>[]);
+    editingMessage = _draftEdits[deal.id];
+    _restoringDraft = false;
     if (showContactDealHistory) {
       final p = deal.contactPhone?.trim();
       if (p == null ||
@@ -685,8 +702,7 @@ class ChatController extends GetxController {
           );
         },
         (message) {
-          messageController.clear();
-          clearAttachment();
+          _clearSentDraft(deal.id, text, attachmentsToSend);
           if (selectedDeal?.id == deal.id) {
             messages = _sortedUniqueMessages([...messages, message]);
             _updateSelectedDealLastMessage(message);
@@ -733,8 +749,7 @@ class ChatController extends GetxController {
       }
     }
 
-    messageController.clear();
-    clearAttachment();
+    _clearSentDraft(deal.id, text, attachmentsToSend);
     if (sentMessages.isNotEmpty && selectedDeal?.id == deal.id) {
       messages = _sortedUniqueMessages([...messages, ...sentMessages]);
       _updateSelectedDealLastMessage(sentMessages.last);
@@ -881,12 +896,14 @@ class ChatController extends GetxController {
     );
     hideEmojiPicker();
     clearAttachment();
+    _rememberDraft();
     update();
   }
 
   void cancelEditingMessage() {
     editingMessage = null;
     messageController.clear();
+    _rememberDraft();
     update();
   }
 
@@ -921,8 +938,15 @@ class ChatController extends GetxController {
       },
       (updatedMessage) {
         _replaceMessageInState(updatedMessage);
-        editingMessage = null;
-        messageController.clear();
+        _draftEdits.remove(message.dealId);
+        if (selectedDeal?.id == message.dealId &&
+            editingMessage?.id == message.id) {
+          editingMessage = null;
+          if (messageController.text.trim() == text) messageController.clear();
+          _rememberDraft();
+        } else if ((_draftText[message.dealId] ?? '').trim() == text) {
+          _draftText.remove(message.dealId);
+        }
         isUpdatingMessage = false;
         update();
         AppMessages.showSnackBar(
@@ -1476,6 +1500,44 @@ class ChatController extends GetxController {
         curve: Curves.easeOut,
       );
     });
+  }
+
+  void _rememberDraft() {
+    final id = selectedDeal?.id;
+    if (id == null || _restoringDraft) return;
+    _draftText[id] = messageController.text;
+    _draftAttachments[id] = List.of(selectedAttachments);
+    if (editingMessage == null) {
+      _draftEdits.remove(id);
+    } else {
+      _draftEdits[id] = editingMessage!;
+    }
+  }
+
+  void _clearSentDraft(
+    int dealId,
+    String sentText,
+    List<File> sentAttachments,
+  ) {
+    // A reply may complete after the agent switches to another customer or
+    // starts a new draft. Clear only the content captured by this request.
+    if ((_draftText[dealId] ?? '').trim() == sentText) {
+      _draftText.remove(dealId);
+      if (selectedDeal?.id == dealId &&
+          messageController.text.trim() == sentText) {
+        messageController.clear();
+      }
+    }
+    final paths = sentAttachments.map((file) => file.path).toSet();
+    _draftAttachments[dealId] = (_draftAttachments[dealId] ?? const <File>[])
+        .where((file) => !paths.contains(file.path))
+        .toList();
+    if (selectedDeal?.id == dealId) {
+      selectedAttachments = selectedAttachments
+          .where((file) => !paths.contains(file.path))
+          .toList();
+      _rememberDraft();
+    }
   }
 
   List<DealMessage> _sortedUniqueMessages(List<DealMessage> source) {

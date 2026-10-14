@@ -8,7 +8,7 @@ import 'core/config/app_routes.dart';
 import 'core/config/desktop_window.dart';
 import 'core/lang/languages.dart';
 
-import 'core/theme/app_theme.dart';
+import 'design_system/foundation/agent_theme.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -26,8 +26,15 @@ class App extends StatelessWidget {
               child: GetMaterialApp(
                 debugShowCheckedModeBanner: false,
                 getPages: AppRoutes.routes,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
+                title: 'ALMA Travel Desk',
+                theme: AgentTheme.build(
+                  brightness: Brightness.light,
+                  locale: global.currentLocale,
+                ),
+                darkTheme: AgentTheme.build(
+                  brightness: Brightness.dark,
+                  locale: global.currentLocale,
+                ),
                 themeMode: global.themeMode,
                 translations: Languages(),
                 locale: GlobalController.to.currentLocale,

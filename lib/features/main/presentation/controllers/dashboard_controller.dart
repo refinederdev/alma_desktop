@@ -139,9 +139,7 @@ class DashboardController extends GetxController {
           messageLineChart = List<MessageLineChartData>.from(value as List),
     );
 
-    if (!hasAnyData) {
-      errorMessage = firstFailureMessage ?? 'failed_to_load_dashboard'.tr;
-    }
+    errorMessage = firstFailureMessage;
 
     isLoading = false;
     isRefreshing = false;

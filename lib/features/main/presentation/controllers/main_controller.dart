@@ -1,13 +1,13 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:alma_desktop/core/config/app_routes.dart';
-import 'package:alma_desktop/features/calls/presentation/views/calls_view.dart';
 import 'package:alma_desktop/features/global/presentation/controllers/global_controller.dart';
-import 'package:alma_desktop/features/main/presentation/views/chat_view.dart';
-import 'package:alma_desktop/features/main/presentation/views/crm_kanban_view.dart';
-import 'package:alma_desktop/features/main/presentation/views/dashboard_view.dart';
-import 'package:alma_desktop/features/main/presentation/views/profile_view.dart';
-import 'package:alma_desktop/features/main/presentation/views/update_view.dart';
+import 'package:alma_desktop/presentation/travel_dashboard.dart';
+import 'package:alma_desktop/presentation/travel_deals.dart';
+import 'package:alma_desktop/presentation/travel_inquiries.dart';
+import 'package:alma_desktop/presentation/travel_calls.dart';
+import 'package:alma_desktop/presentation/travel_account.dart';
+import 'package:alma_desktop/presentation/travel_notifications.dart';
 
 class MainController extends GetxController {
   int selectedIndex = 0;
@@ -18,12 +18,13 @@ class MainController extends GetxController {
   void onInit() {
     super.onInit();
     views = [
-      const DashboardView(),
-      const CrmKanbanView(),
-      const ChatView(),
-      const CallsView(),
-      const ProfileView(),
-      const UpdateView(),
+      const TravelDashboard(),
+      const TravelDeals(),
+      const TravelInquiries(),
+      const TravelCalls(),
+      const TravelAccount(),
+      const TravelUpdates(),
+      const TravelNotifications(),
     ];
   }
 

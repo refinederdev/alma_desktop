@@ -23,6 +23,8 @@ abstract final class AgentTheme {
       onPrimary: p.onPrimary,
       secondary: p.info,
       onSecondary: p.surface,
+      secondaryContainer: p.selection,
+      onSecondaryContainer: p.selectionText,
       error: p.danger,
       onError: p.surface,
       surface: p.surface,

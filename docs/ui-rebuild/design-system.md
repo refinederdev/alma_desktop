@@ -21,6 +21,46 @@ search, switching inquiries, retaining independent drafts and sending local
 sample replies. Calling, transfer and feedback actions are labeled preview
 interactions; they do not perform customer operations.
 
+## Test the live macOS release
+
+The production entry point `lib/main.dart` now uses the aviation design system.
+Its routes render the new screens in `lib/presentation`: sign-in and account
+recovery, connection settings, dashboard, inquiries, deals, calls, notifications,
+profile, password changes and updates. Production screens use the existing CRM
+repositories, use cases, persisted authentication, Reverb subscriptions, calling
+and compliance services. They contain no catalog fixtures.
+
+The original Alma logo is used in the sign-in screen, launch screen and sidebar.
+Arabic, English, saved appearance preferences, reduced motion and plane
+transitions apply to the live interface. Controllers retain customer drafts and
+attachments across navigation; a completed send clears only its own draft.
+Media paths resolve against the configured server. Download authentication is
+restricted to that server’s origin, including across redirects.
+
+Build the release from the repository:
+
+```sh
+flutter build macos --release -t lib/main.dart --build-number=20261014 --no-pub
+```
+
+The application bundle is `build/macos/Build/Products/Release/ALMA CRM.app`.
+The local test package is copied to `build/test-release/`; it is not published
+as an update or installed over an existing application. Sign in with an agency
+account and use Connection settings if the agency has a custom server.
+
+The integrated application passes all 33 repository tests and Flutter analysis.
+The macOS release builds for Apple Silicon and Intel, and its bundle signature
+passes `codesign --verify --deep --strict`. New workflow tests cover repository
+data, login validation, failed sends, draft isolation during an in-flight send,
+media authentication boundaries and all seven workspace pages in both languages
+at 1280 by 720 with 150 percent text scaling.
+
+The standalone catalog remains available through `lib/design_preview.dart`.
+Legacy presentation source is no longer routed by the app and remains in the
+repository for a separate deletion audit. Live customer operations require
+account testing: automated tests use fake repositories and do not send customer
+messages, change live deals or place real calls.
+
 ## Token source and component API
 
 [`design/agent-tokens.json`](../../design/agent-tokens.json) is the canonical
@@ -50,13 +90,12 @@ APIs instead of raw color values or old presentation utilities.
 | `AgentMessageBubble` | Direction-aware placement, readable message width and timestamp label. |
 
 The remaining component work includes tables, filters, pagination, attachment
-previews, selection menus, dialogs, production navigation, resizable panes and
-call controls. The catalog is a reviewable starting point for those components.
+previews, selection menus, dialogs, resizable panes and additional catalog examples. The catalog is a reviewable starting point for those components.
 
 ## Validation
 
 On 14 October 2026, all 27 repository tests passed and `flutter analyze --no-pub`
-reported no issues. The catalog built for macOS in debug mode. New tests verify
+reported no issues. The catalog built for macOS in debug mode. The live application also builds in macOS release mode. New tests verify
 text and status contrast of at least 4.5:1, control and focus contrast of at least
 3:1, keyboard activation, validation retaining entered values, busy submission
 blocking, reduced-motion behavior, independent sample drafts and English/Arabic

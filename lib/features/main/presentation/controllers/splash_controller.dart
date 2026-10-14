@@ -1,10 +1,9 @@
 import 'package:alma_desktop/core/config/app_routes.dart';
+import 'package:alma_desktop/features/global/presentation/controllers/global_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class SplashController extends GetxController {
-  static const Duration _displayDuration = Duration(milliseconds: 2400);
-
   @override
   void onReady() {
     super.onReady();
@@ -14,7 +13,9 @@ class SplashController extends GetxController {
   }
 
   Future<void> _goToMainAfterSplash() async {
-    await Future<void>.delayed(_displayDuration);
+    await GlobalController.to.authReady;
+    if (isClosed) return;
+    GlobalController.to.bootstrapCallsModule();
     Get.offAllNamed(AppRoutes.main);
   }
 }

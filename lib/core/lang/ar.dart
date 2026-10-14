@@ -1,5 +1,16 @@
 class ArLang {
   static Map<String, String> get keys => {
+    'all': 'الكل',
+    'forgot_password': 'نسيت كلمة المرور؟',
+    'loading': 'جار التحميل…',
+    'new_call': 'مكالمة جديدة',
+    'otp_invalid': 'أدخل رمز تحقق من ستة أرقام',
+    'password_confirmation': 'تأكيد كلمة المرور',
+    'password_confirmation_not_match': 'يجب أن تتطابق كلمتا المرور',
+    'password_min_length_8': 'استخدم ثمانية أحرف على الأقل',
+    'search': 'بحث',
+    'send': 'إرسال',
+
     'your_customers_are_smarter_with_alma': 'إدارة عملائك أصبحت أذكى مع Alma',
     'organize_your_work_follow_your_customers_and_best_results':
         'نظم عملك، تابع عملائك، وحقق نتائج أفضل . كل شيء تحت سيطرتك مع لوحة تحكم واضحة وسهلة الاستخدام.',

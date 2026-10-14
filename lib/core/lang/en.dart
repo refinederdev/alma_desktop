@@ -1,5 +1,16 @@
 class EnLang {
   static Map<String, String> get keys => {
+    'all': 'All',
+    'forgot_password': 'Forgot password?',
+    'loading': 'Loading…',
+    'new_call': 'New call',
+    'otp_invalid': 'Enter a six digit verification code',
+    'password_confirmation': 'Confirm password',
+    'password_confirmation_not_match': 'Passwords must match',
+    'password_min_length_8': 'Use at least 8 characters',
+    'search': 'Search',
+    'send': 'Send',
+
     'your_customers_are_smarter_with_alma':
         'Your customers are smarter with Alma',
     'organize_your_work_follow_your_customers_and_best_results':

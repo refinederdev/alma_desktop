@@ -19,6 +19,7 @@ class GlobalController extends GetxController {
   Locale currentLocale = Locale('ar', 'SA');
   ThemeMode themeMode = ThemeMode.system;
   User? user;
+  late final Future<void> authReady;
 
   Future<void> checkIfUserIsLoggedIn() async {
     final result = await checkIfUserIsLoggedInUseCase(NoParams());
@@ -104,7 +105,7 @@ class GlobalController extends GetxController {
   void onInit() {
     super.onInit();
     // clearLogedIn();
-    checkIfUserIsLoggedIn();
+    authReady = checkIfUserIsLoggedIn();
     getLocale();
     getThemeMode();
   }

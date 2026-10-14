@@ -49,6 +49,7 @@ class ProfileController extends GetxController {
   }
 
   Future<void> saveProfile() async {
+    if (isSaving) return;
     final state = formKey.currentState;
     if (state == null || !state.validate()) return;
 

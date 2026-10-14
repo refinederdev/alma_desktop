@@ -156,10 +156,10 @@ class AgentPanel extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: context.agentPalette.surface,
-      border: Border.all(color: context.agentPalette.border),
+  Widget build(BuildContext context) => Material(
+    color: context.agentPalette.surface,
+    shape: RoundedRectangleBorder(
+      side: BorderSide(color: context.agentPalette.border),
       borderRadius: BorderRadius.circular(AgentRadius.panel),
     ),
     child: Padding(padding: padding, child: child),

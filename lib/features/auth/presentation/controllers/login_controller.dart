@@ -65,14 +65,14 @@ class LoginController extends GetxController {
   }
 
   Future<void> login() async {
-    if (!formKey.currentState!.validate()) {
+    if (isLoading || !(formKey.currentState?.validate() ?? false)) {
       return;
     }
 
     isLoading = true;
     update();
 
-    final password = passwordController.text.trim();
+    final password = passwordController.text;
     final LoginParams params = useEmailLogin
         ? LoginParams(email: emailController.text.trim(), password: password)
         : LoginParams(

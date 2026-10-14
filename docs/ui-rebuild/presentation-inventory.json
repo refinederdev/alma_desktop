@@ -63,6 +63,8 @@
     "application_composition": 2,
     "shared_feedback": 1
   },
-  "replacement_status": "fresh_foundation_and_catalog_implemented_production_migration_pending",
-  "removed_files": []
+  "replacement_status": "production_routes_use_fresh_live_travel_desk",
+  "removed_files": [],
+  "production_entry_point": "lib/main.dart",
+  "legacy_source_cleanup": "Unrouted legacy presentation files remain for a separate removal audit."
 }

@@ -163,5 +163,4 @@ assets and final prompt set are recorded in
 Next, complete tables, filtering, pagination, attachment previews, selection
 menus, transfer dialogs, resizable panes, notifications and call controls before
 connecting the production screens. The complete migration sequence remains in
-[the rebuild roadmap](README.md). Backend integration and legacy presentation
-removal remain outstanding; the current catalog is a foundation preview.
+[the rebuild roadmap](README.md). The catalog remains a foundation preview. The live application now routes through the new travel desk presentation and existing CRM contracts; see the production build instructions in [the design-system document](design-system.md). Legacy source deletion remains a separate audit.

@@ -1,11 +1,9 @@
 import 'package:alma_desktop/core/middlewares/check_auth_middleware.dart';
 import 'package:alma_desktop/features/auth/presentation/controllers/login_controller.dart';
 import 'package:alma_desktop/features/auth/domain/usecases/update_profile_use_case.dart';
-import 'package:alma_desktop/features/auth/presentation/views/login_view.dart';
 import 'package:alma_desktop/core/services/server_config_service/server_config_service.dart';
 import 'package:alma_desktop/features/global/presentation/controllers/global_controller.dart';
 import 'package:alma_desktop/features/global/presentation/controllers/server_config_controller.dart';
-import 'package:alma_desktop/features/global/presentation/views/server_config_view.dart';
 import 'package:alma_desktop/features/main/presentation/controllers/splash_controller.dart';
 import 'package:alma_desktop/features/main/presentation/controllers/chat_controller.dart';
 import 'package:alma_desktop/features/main/presentation/controllers/dashboard_controller.dart';
@@ -14,8 +12,8 @@ import 'package:alma_desktop/features/main/presentation/controllers/profile_cont
 import 'package:alma_desktop/features/main/presentation/controllers/update_controller.dart';
 import 'package:alma_desktop/features/main/presentation/controllers/crm_kanban_controller.dart';
 import 'package:alma_desktop/features/main/domain/usecases/get_deals_stats_use_case.dart';
-import 'package:alma_desktop/features/main/presentation/views/main_view.dart';
-import 'package:alma_desktop/features/main/presentation/views/splash_view.dart';
+import 'package:alma_desktop/presentation/travel_entry.dart';
+import 'package:alma_desktop/presentation/travel_workspace.dart';
 import 'package:alma_desktop/features/main/domain/usecases/get_messages_line_chart_use_case.dart';
 import 'package:alma_desktop/features/main/domain/usecases/get_messages_stats_use_case.dart';
 import 'package:alma_desktop/features/main/domain/usecases/get_today_total_use_case.dart';
@@ -57,7 +55,7 @@ class AppRoutes {
   static final List<GetPage> routes = [
     GetPage(
       name: splash,
-      page: () => const SplashView(),
+      page: () => const TravelSplash(),
       binding: BindingsBuilder(() {
         Get.put(SplashController());
       }),
@@ -65,7 +63,7 @@ class AppRoutes {
     // GetPage(name: onboarding, page: () => const OnboardingView()),
     GetPage(
       name: login,
-      page: () => const LoginView(),
+      page: () => const TravelLogin(),
       binding: BindingsBuilder(() {
         Get.lazyPut(
           () => LoginController(
@@ -80,7 +78,7 @@ class AppRoutes {
     // GetPage(name: resetPassword, page: () => const ResetPasswordView()),
     GetPage(
       name: main,
-      page: () => const MainView(),
+      page: () => const TravelWorkspace(),
       middlewares: [CheckAuthMiddleware()],
       binding: BindingsBuilder(() {
         Get.lazyPut(() => MainController());
@@ -150,7 +148,7 @@ class AppRoutes {
     // GetPage(name: notifications, page: () => const NotificationsView()),
     GetPage(
       name: serverConfig,
-      page: () => const ServerConfigView(),
+      page: () => const TravelServerSettings(),
       binding: BindingsBuilder(() {
         Get.lazyPut(
           () => ServerConfigController(
