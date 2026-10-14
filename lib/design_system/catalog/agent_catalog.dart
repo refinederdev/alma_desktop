@@ -176,28 +176,16 @@ class _AgentCatalogState extends State<AgentCatalog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: p.brandIcon,
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: Image.asset(
-                            aircraftAsset,
-                            cacheWidth: 160,
-                            excludeFromSemantics: true,
-                          ),
+                        Image.asset(
+                          'assets/images/alma-full-logo.png',
+                          width: 152,
+                          height: 44,
+                          fit: BoxFit.contain,
+                          alignment: AlignmentDirectional.centerStart,
+                          filterQuality: FilterQuality.high,
+                          semanticLabel: 'ALMA',
                         ),
-                        Text(
-                          'ALMA',
-                          style: type.titleLarge!.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: AgentSpace.xs),
+                        const SizedBox(height: AgentSpace.sm),
                         Text(
                           tr('agency'),
                           style: type.bodySmall!.copyWith(color: p.shellMuted),

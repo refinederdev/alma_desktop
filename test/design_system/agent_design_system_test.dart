@@ -39,6 +39,10 @@ Future<void> loadCatalogFonts() async {
 Future<void> cacheAviationArt(WidgetTester tester) async {
   final context = tester.element(find.byType(AgentCatalog));
   await tester.runAsync(() async {
+    await precacheImage(
+      const AssetImage('assets/images/alma-full-logo.png'),
+      context,
+    );
     for (final (path, width) in [
       (aircraftAsset, 920),
       (aircraftAsset, 180),
