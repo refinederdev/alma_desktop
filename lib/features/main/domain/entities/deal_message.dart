@@ -75,6 +75,44 @@ class DealMessage extends Equatable {
     required this.updatedAt,
   });
 
+  /// Keep server content while retaining a newer delivery receipt.
+  DealMessage withStatus(int value) => DealMessage(
+    id: id,
+    dealId: dealId,
+    crmSessionId: crmSessionId,
+    messageId: messageId,
+    fromMe: fromMe,
+    isAutoWelcome: isAutoWelcome,
+    isWorkflowMessage: isWorkflowMessage,
+    remoteJid: remoteJid,
+    senderPn: senderPn,
+    cleanedSenderPn: cleanedSenderPn,
+    senderLid: senderLid,
+    addressingMode: addressingMode,
+    messageTimestamp: messageTimestamp,
+    pushName: pushName,
+    broadcast: broadcast,
+    status: value,
+    editedAt: editedAt,
+    messageType: messageType,
+    messageTypeDisplay: messageTypeDisplay,
+    messageBody: messageBody,
+    verifiedBizName: verifiedBizName,
+    hasMediaContent: hasMediaContent,
+    mediaUrl: mediaUrl,
+    mediaType: mediaType,
+    mediaFileSha256: mediaFileSha256,
+    mediaFileLength: mediaFileLength,
+    mediaHeight: mediaHeight,
+    mediaWidth: mediaWidth,
+    pollData: pollData,
+    contextInfo: contextInfo,
+    crmSession: crmSession,
+    sourceDeal: sourceDeal,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+  );
+
   @override
   List<Object?> get props => [
     id,

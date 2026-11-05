@@ -111,6 +111,7 @@ class AgentTextField extends StatelessWidget {
     this.focusNode,
     this.textDirection,
     this.maxLines = 1,
+    this.onPaste,
   });
 
   final String label;
@@ -126,6 +127,7 @@ class AgentTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final TextDirection? textDirection;
   final int maxLines;
+  final VoidCallback? onPaste;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -147,6 +149,25 @@ class AgentTextField extends StatelessWidget {
           textDirection: textDirection,
           onChanged: onChanged,
           onSubmitted: onSubmitted,
+          contextMenuBuilder: (context, state) {
+            return AdaptiveTextSelectionToolbar.buttonItems(
+              anchors: state.contextMenuAnchors,
+              buttonItems: [
+                for (final item in state.contextMenuButtonItems)
+                  if (onPaste == null ||
+                      item.type != ContextMenuButtonType.paste)
+                    item,
+                if (onPaste != null)
+                  ContextMenuButtonItem(
+                    type: ContextMenuButtonType.paste,
+                    onPressed: () {
+                      state.hideToolbar();
+                      onPaste!();
+                    },
+                  ),
+              ],
+            );
+          },
           style: Theme.of(context).textTheme.bodyMedium,
           decoration: InputDecoration(
             hintText: hint,

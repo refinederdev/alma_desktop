@@ -44,6 +44,7 @@ class AgentInquiryRow extends StatefulWidget {
     required this.onPressed,
     this.tone = AgentTone.neutral,
     this.selected = false,
+    this.highlighted = false,
   });
   final String name;
   final String initials;
@@ -54,6 +55,7 @@ class AgentInquiryRow extends StatefulWidget {
   final VoidCallback onPressed;
   final AgentTone tone;
   final bool selected;
+  final bool highlighted;
 
   @override
   State<AgentInquiryRow> createState() => _AgentInquiryRowState();
@@ -70,7 +72,11 @@ class _AgentInquiryRowState extends State<AgentInquiryRow> {
       selected: widget.selected,
       button: true,
       child: Material(
-        color: widget.selected ? p.selection : p.surface,
+        color: widget.selected
+            ? p.selection
+            : widget.highlighted
+            ? p.infoBackground
+            : p.surface,
         borderRadius: BorderRadius.circular(AgentRadius.control),
         child: InkWell(
           onTap: widget.onPressed,
@@ -101,7 +107,11 @@ class _AgentInquiryRowState extends State<AgentInquiryRow> {
                               widget.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: type.titleSmall,
+                              style: type.titleSmall?.copyWith(
+                                fontWeight: widget.highlighted
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
+                              ),
                             ),
                           ),
                           const SizedBox(width: AgentSpace.sm),
@@ -120,13 +130,17 @@ class _AgentInquiryRowState extends State<AgentInquiryRow> {
                         overflow: TextOverflow.ellipsis,
                         style: type.bodyMedium,
                       ),
-                      const SizedBox(height: AgentSpace.xs),
-                      Text(
-                        widget.preview,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.bodySmall!.copyWith(color: p.textSecondary),
-                      ),
+                      if (widget.preview.isNotEmpty) ...[
+                        const SizedBox(height: AgentSpace.xs),
+                        Text(
+                          widget.preview,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.bodySmall!.copyWith(
+                            color: p.textSecondary,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: AgentSpace.sm),
                       AgentStatusBadge(
                         label: widget.statusLabel,

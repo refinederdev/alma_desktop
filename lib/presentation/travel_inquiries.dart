@@ -15,6 +15,7 @@ import '../features/main/domain/entities/deal_message.dart';
 import 'desk_shared.dart';
 import 'travel_deals.dart';
 import 'travel_calls.dart';
+import 'desk_reply_field.dart';
 
 class TravelInquiries extends StatelessWidget {
   const TravelInquiries({super.key});
@@ -64,6 +65,30 @@ class TravelInquiries extends StatelessWidget {
                       onChanged: c.onSearchChanged,
                     ),
                     const SizedBox(height: 12),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          FilterChip(
+                            label: Text(
+                              deskText(context, 'All open', 'كل المفتوحة'),
+                            ),
+                            selected: !c.attentionOnly,
+                            onSelected: (_) => c.setAttentionOnly(false),
+                          ),
+                          FilterChip(
+                            label: Text(
+                              '${deskText(context, 'Unread', 'غير مقروءة')} (${c.attentionDealCount})',
+                            ),
+                            selected: c.attentionOnly,
+                            onSelected: (_) => c.setAttentionOnly(true),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     Expanded(
                       child: c.isLoadingDeals
                           ? const DeskLoading()
@@ -77,16 +102,28 @@ class TravelInquiries extends StatelessWidget {
                             )
                           : c.filteredDeals.isEmpty
                           ? DeskEmpty(
-                              title: deskText(
-                                context,
-                                'No inquiries found',
-                                'لا توجد استفسارات',
-                              ),
-                              message: deskText(
-                                context,
-                                'Try another search or refresh to check for new inquiries.',
-                                'جرّب بحثاً آخر أو حدّث لعرض الاستفسارات الجديدة.',
-                              ),
+                              title: c.attentionOnly
+                                  ? deskText(
+                                      context,
+                                      'All caught up',
+                                      'لا توجد طلبات غير مقروءة',
+                                    )
+                                  : deskText(
+                                      context,
+                                      'No inquiries found',
+                                      'لا توجد استفسارات',
+                                    ),
+                              message: c.attentionOnly
+                                  ? deskText(
+                                      context,
+                                      'New and unread inquiries will appear here.',
+                                      'ستظهر الطلبات الجديدة وغير المقروءة هنا.',
+                                    )
+                                  : deskText(
+                                      context,
+                                      'Try another search or refresh to check for new inquiries.',
+                                      'جرّب بحثاً آخر أو حدّث لعرض الاستفسارات الجديدة.',
+                                    ),
                             )
                           : ListView.builder(
                               itemCount:
@@ -130,10 +167,21 @@ class TravelInquiries extends StatelessWidget {
                                                   1000,
                                             ),
                                     ),
-                                    statusLabel: c.hasUnreadForDeal(deal.id)
+                                    highlighted:
+                                        c.isNewDeal(deal.id) ||
+                                        c.hasUnreadForDeal(deal.id),
+                                    statusLabel: c.isNewDeal(deal.id)
+                                        ? deskText(
+                                            context,
+                                            'New inquiry',
+                                            'طلب جديد',
+                                          )
+                                        : c.hasUnreadForDeal(deal.id)
                                         ? '${c.unreadCountForDeal(deal.id)} ${deskText(context, 'unread', 'غير مقروءة')}'
                                         : deal.status.tr,
-                                    tone: c.hasUnreadForDeal(deal.id)
+                                    tone:
+                                        c.isNewDeal(deal.id) ||
+                                            c.hasUnreadForDeal(deal.id)
                                         ? AgentTone.info
                                         : AgentTone.neutral,
                                     selected: c.selectedDeal?.id == deal.id,
@@ -431,6 +479,10 @@ class _Conversation extends StatelessWidget {
                                     width: 28,
                                     height: 28,
                                     fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => const Icon(
+                                      Icons.image_outlined,
+                                      size: 20,
+                                    ),
                                   )
                                 : const Icon(Icons.attach_file, size: 16),
                             label: ConstrainedBox(
@@ -447,12 +499,17 @@ class _Conversation extends StatelessWidget {
                           ),
                       ],
                     ),
-                  AgentTextField(
-                    key: const ValueKey('live-message-composer'),
+                  DeskReplyField(
                     label: deskText(context, 'Your reply', 'ردك'),
                     controller: c.messageController,
                     enabled: !sending,
-                    maxLines: 3,
+                    onSend: c.sendCurrentMessage,
+                    onPaste: c.pasteFromClipboard,
+                    helper: deskText(
+                      context,
+                      'Enter to send · Shift+Enter for a new line',
+                      'Enter للإرسال · Shift+Enter لسطر جديد',
+                    ),
                     hint: deskText(context, 'Write a message…', 'اكتب رسالة…'),
                   ),
                   const SizedBox(height: 10),
@@ -523,12 +580,21 @@ class _Conversation extends StatelessWidget {
                           ),
                         ],
                       ),
-                      AgentButton(
-                        label: c.editingMessage == null ? 'send'.tr : 'save'.tr,
-                        icon: Icons.send_outlined,
-                        onPressed: c.sendCurrentMessage,
-                        busy: sending,
-                        busyLabel: 'loading'.tr,
+                      ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: c.messageController,
+                        builder: (context, value, _) => AgentButton(
+                          label: c.editingMessage == null
+                              ? 'send'.tr
+                              : 'save'.tr,
+                          icon: Icons.send_outlined,
+                          onPressed:
+                              value.text.trim().isEmpty &&
+                                  c.selectedAttachments.isEmpty
+                              ? null
+                              : c.sendCurrentMessage,
+                          busy: sending,
+                          busyLabel: 'loading'.tr,
+                        ),
                       ),
                     ],
                   ),
@@ -593,7 +659,10 @@ class _CustomerDetails extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              SelectableText(item.$2),
+              SelectableText(
+                item.$2,
+                textDirection: item.$1 == 'phone'.tr ? TextDirection.ltr : null,
+              ),
             ],
           ),
         ),
@@ -758,7 +827,8 @@ class _LiveMessage extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (controller.canEditMessage(message) ||
+                if (message.messageBody?.isNotEmpty == true ||
+                    controller.canEditMessage(message) ||
                     controller.canDeleteMessage(message))
                   PopupMenuButton<String>(
                     tooltip: deskText(
@@ -768,7 +838,11 @@ class _LiveMessage extends StatelessWidget {
                     ),
                     iconSize: 16,
                     onSelected: (value) async {
-                      if (value == 'edit') {
+                      if (value == 'copy') {
+                        await Clipboard.setData(
+                          ClipboardData(text: message.messageBody ?? ''),
+                        );
+                      } else if (value == 'edit') {
                         controller.startEditingMessage(message);
                       } else {
                         final confirmed = await Get.dialog<bool>(
@@ -805,6 +879,13 @@ class _LiveMessage extends StatelessWidget {
                       }
                     },
                     itemBuilder: (_) => [
+                      if (message.messageBody?.isNotEmpty == true)
+                        PopupMenuItem(
+                          value: 'copy',
+                          child: Text(
+                            deskText(context, 'Copy text', 'نسخ النص'),
+                          ),
+                        ),
                       if (controller.canEditMessage(message))
                         PopupMenuItem(value: 'edit', child: Text('edit'.tr)),
                       if (controller.canDeleteMessage(message))

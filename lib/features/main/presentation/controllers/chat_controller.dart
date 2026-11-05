@@ -26,6 +26,7 @@ import 'package:alma_desktop/features/main/domain/usecases/delete_message_use_ca
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:alma_desktop/core/errors/failures.dart';
@@ -80,6 +81,7 @@ class ChatController extends GetxController {
   List<CompanyLocation> companyLocations = const [];
 
   String searchQuery = '';
+  bool attentionOnly = false;
   Deal? selectedDeal;
   DealMessage? editingMessage;
   final Map<int, String> _draftText = {};
@@ -99,6 +101,8 @@ class ChatController extends GetxController {
   final List<String> _subscribedChannelNames = <String>[];
   final Map<int, int> _unreadCountByDealId = <int, int>{};
   final Set<int> _newDealIds = <int>{};
+  final Set<String> _seenIncomingMessages = <String>{};
+  int? _subscribedDealId;
 
   final Map<String, List<DealMessage>> _messagesCache =
       <String, List<DealMessage>>{};
@@ -112,6 +116,15 @@ class ChatController extends GetxController {
   int unreadCountForDeal(int dealId) => _unreadCountByDealId[dealId] ?? 0;
   bool hasUnreadForDeal(int dealId) => unreadCountForDeal(dealId) > 0;
   bool isNewDeal(int dealId) => _newDealIds.contains(dealId);
+  int get attentionDealCount => allDeals
+      .where((deal) => isNewDeal(deal.id) || hasUnreadForDeal(deal.id))
+      .length;
+
+  void setAttentionOnly(bool value) {
+    attentionOnly = value;
+    _applySearch();
+    update();
+  }
 
   String _messageCacheKey(int dealId) =>
       showContactDealHistory ? '${dealId}_full' : '${dealId}_std';
@@ -185,24 +198,15 @@ class ChatController extends GetxController {
     allDeals = deduplicated;
     _lastDealsLoadedAt = DateTime.now();
 
-    // Keep the currently opened chat pinned in state even if it is not in the
-    // first fetched page (pagination), so realtime updates don't force-reset it.
-    if (selectedDeal != null &&
-        !allDeals.any((deal) => deal.id == selectedDeal!.id)) {
-      allDeals = [selectedDeal!, ...allDeals];
-      _sortDealsByLatestMessage();
-    }
+    // Selection is independent of the active inbox: archived conversations can
+    // still be viewed, but must never be inserted back into the open queue.
+    final selected = allDeals.where((deal) => deal.id == selectedDeal?.id);
+    if (selected.isNotEmpty) selectedDeal = selected.first;
 
     _applySearch();
 
     if (selectedDeal == null && filteredDeals.isNotEmpty) {
       await selectDeal(filteredDeals.first, silentLoading: true);
-    } else if (selectedDeal != null && !refresh) {
-      final stillExists = allDeals.any((deal) => deal.id == selectedDeal!.id);
-      if (!stillExists) {
-        selectedDeal = null;
-        messages = const [];
-      }
     }
 
     dealsErrorMessage = firstFailure;
@@ -380,7 +384,7 @@ class ChatController extends GetxController {
       final file = File(tempPath);
       await file.writeAsBytes(imageBytes, flush: true);
       if (!_validateAttachment(file)) return;
-      _setSelectedAttachments([file]);
+      _setSelectedAttachments([...selectedAttachments, file]);
       hideEmojiPicker();
       update();
     } catch (_) {
@@ -390,6 +394,60 @@ class ChatController extends GetxController {
         message: 'clipboard_image_prepare_failed'.tr,
       );
     }
+  }
+
+  Future<void> pasteFromClipboard() async {
+    final dealId = selectedDeal?.id;
+    if (dealId == null || isSendingMessage || isUpdatingMessage) return;
+    final value = messageController.value;
+    if (editingMessage == null) {
+      try {
+        final paths = await Pasteboard.files();
+        final files = <File>[];
+        for (final path in paths) {
+          final file = File(path);
+          if (await file.exists()) files.add(file);
+        }
+        if (selectedDeal?.id != dealId || isClosed) return;
+        if (files.isNotEmpty) {
+          _setSelectedAttachments([...selectedAttachments, ...files]);
+          update();
+          return;
+        }
+        final bytes = await Pasteboard.image;
+        if (selectedDeal?.id != dealId || isClosed) return;
+        if (bytes != null && bytes.isNotEmpty) {
+          final file = File(
+            '${Directory.systemTemp.path}/alma_clip_${DateTime.now().microsecondsSinceEpoch}.png',
+          );
+          await file.writeAsBytes(bytes, flush: true);
+          if (selectedDeal?.id != dealId || isClosed) {
+            await file.delete();
+            return;
+          }
+          _setSelectedAttachments([...selectedAttachments, file]);
+          update();
+          return;
+        }
+      } catch (_) {
+        // Native clipboard formats may be unavailable; plain text still works.
+      }
+    }
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (selectedDeal?.id != dealId ||
+        isClosed ||
+        messageController.value != value) {
+      return;
+    }
+    final text = data?.text;
+    if (text == null || text.isEmpty) return;
+    final selection = value.selection;
+    final start = selection.isValid ? selection.start : value.text.length;
+    final end = selection.isValid ? selection.end : value.text.length;
+    messageController.value = TextEditingValue(
+      text: value.text.replaceRange(start, end, text),
+      selection: TextSelection.collapsed(offset: start + text.length),
+    );
   }
 
   Future<void> pickVideoAttachment() async {
@@ -443,7 +501,9 @@ class ChatController extends GetxController {
         valid.add(file);
       }
     }
-    selectedAttachments = valid;
+    selectedAttachments = {
+      for (final file in valid) file.path: file,
+    }.values.toList();
     _rememberDraft();
   }
 
@@ -485,8 +545,10 @@ class ChatController extends GetxController {
     }
 
     _upsertDealLocally(deal);
+    isLoadingOlderMessages = false;
     _rememberDraft();
     selectedDeal = deal;
+    unawaited(_subscribeToSelectedDeal());
     _restoringDraft = true;
     messageController.text = _draftText[deal.id] ?? '';
     selectedAttachments = List.of(_draftAttachments[deal.id] ?? const <File>[]);
@@ -622,6 +684,7 @@ class ChatController extends GetxController {
     update();
 
     final cacheKey = _messageCacheKey(deal.id);
+    final requestId = _messagesRequestId;
     final nextPage = _currentMessagesPage + 1;
     final result = await getDealMessagesUseCase(
       GetDealMessagesParams(
@@ -631,6 +694,12 @@ class ChatController extends GetxController {
         fullHistory: showContactDealHistory,
       ),
     );
+
+    if (selectedDeal?.id != deal.id ||
+        cacheKey != _messageCacheKey(deal.id) ||
+        requestId != _messagesRequestId) {
+      return;
+    }
 
     result.fold(
       (failure) {
@@ -682,7 +751,6 @@ class ChatController extends GetxController {
     update();
 
     final attachmentsToSend = List<File>.from(selectedAttachments);
-    final sentMessages = <DealMessage>[];
 
     if (attachmentsToSend.isEmpty) {
       final result = await _sendMessageWithOptionalRetry(
@@ -745,22 +813,25 @@ class ChatController extends GetxController {
       }
       final sent = result.fold<DealMessage?>((_) => null, (message) => message);
       if (sent != null) {
-        sentMessages.add(sent);
+        // Clear each confirmed upload immediately. A later failure must not
+        // leave already-sent files in the draft to be duplicated on retry.
+        _clearSentDraft(deal.id, i == 0 ? text : '', [file]);
+        if (selectedDeal?.id == deal.id) {
+          messages = _sortedUniqueMessages([...messages, sent]);
+          _updateSelectedDealLastMessage(sent);
+          _messagesCache[_messageCacheKey(deal.id)] = messages;
+          _scrollToBottom();
+        } else {
+          final cached = _messagesCache[_messageCacheKey(deal.id)] ?? const [];
+          _messagesCache[_messageCacheKey(deal.id)] = _sortedUniqueMessages([
+            ...cached,
+            sent,
+          ]);
+        }
+        update();
       }
     }
 
-    _clearSentDraft(deal.id, text, attachmentsToSend);
-    if (sentMessages.isNotEmpty && selectedDeal?.id == deal.id) {
-      messages = _sortedUniqueMessages([...messages, ...sentMessages]);
-      _updateSelectedDealLastMessage(sentMessages.last);
-      _messagesCache[_messageCacheKey(deal.id)] = messages;
-    } else if (sentMessages.isNotEmpty) {
-      final cached = _messagesCache[_messageCacheKey(deal.id)] ?? const [];
-      _messagesCache[_messageCacheKey(deal.id)] = _sortedUniqueMessages([
-        ...cached,
-        ...sentMessages,
-      ]);
-    }
     isSendingMessage = false;
     update();
     if (selectedDeal?.id == deal.id) _scrollToBottom();
@@ -1042,8 +1113,8 @@ class ChatController extends GetxController {
         _isReverbConnected = false;
         update();
       };
-      _reverbService!.onMessageReceived = _handleGlobalMessage;
-      _reverbService!.onDealHistoryUpdated = _handleDealHistoryUpdated;
+      _reverbService!.onMessageReceived = handleRealtimeMessage;
+      _reverbService!.onDealHistoryUpdated = handleRealtimeDealUpdate;
 
       await _reverbService!.connect();
       await Future.delayed(const Duration(seconds: 1));
@@ -1051,6 +1122,7 @@ class ChatController extends GetxController {
       if (_reverbService!.isConnected && _reverbService!.socketId != null) {
         await _reverbService!.subscribeToCrmAgent(userId);
         _subscribedChannelNames.add('private-crm.agent.$userId');
+        await _subscribeToSelectedDeal();
 
         if (user != null && _isAdmin(user)) {
           await _reverbService!.subscribeToCrmVisualization();
@@ -1070,7 +1142,38 @@ class ChatController extends GetxController {
     return user.roles.any((role) => role.toLowerCase().contains('admin'));
   }
 
-  void _handleGlobalMessage(Map<String, dynamic> data) {
+  Future<void> _subscribeToSelectedDeal() async {
+    final service = _reverbService;
+    final dealId = selectedDeal?.id;
+    if (service == null ||
+        !service.isConnected ||
+        _subscribedDealId == dealId) {
+      return;
+    }
+    if (_subscribedDealId != null) {
+      final oldChannel = 'private-deal.$_subscribedDealId';
+      service.unsubscribeFromChannel(oldChannel);
+      _subscribedChannelNames.remove(oldChannel);
+      _subscribedDealId = null;
+    }
+    if (dealId == null) return;
+    try {
+      await service.subscribeToDealMessages(dealId);
+      final channel = 'private-deal.$dealId';
+      if (selectedDeal?.id != dealId || isClosed) {
+        service.unsubscribeFromChannel(channel);
+        return;
+      }
+      _subscribedDealId = dealId;
+      _subscribedChannelNames.add(channel);
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('Could not subscribe to selected conversation: $error');
+      }
+    }
+  }
+
+  void handleRealtimeMessage(Map<String, dynamic> data) {
     try {
       final messageData = data['message'] as Map<String, dynamic>?;
       final dealData = data['deal'] as Map<String, dynamic>?;
@@ -1092,7 +1195,13 @@ class ChatController extends GetxController {
       if (!upserted) {
         unawaited(loadDeals(refresh: true));
       }
-      if (!fromMe && selectedDeal?.id != dealId) {
+      final incomingKey =
+          '$dealId:${messageData['db_id'] ?? messageData['message_id'] ?? messageData['id']}';
+      final firstIncoming = !fromMe && _seenIncomingMessages.add(incomingKey);
+      if (_seenIncomingMessages.length > 500) {
+        _seenIncomingMessages.remove(_seenIncomingMessages.first);
+      }
+      if (firstIncoming && selectedDeal?.id != dealId) {
         _incrementUnreadForDeal(dealId);
       }
 
@@ -1100,9 +1209,8 @@ class ChatController extends GetxController {
       // Replace it in place so pending/sent/delivered ticks update immediately.
       if (selectedDeal?.id == dealId && fromMe) {
         final message = _messageFromReverbPayload(messageData, selectedDeal!);
-        if (messages.any((candidate) => candidate.id == message.id)) {
-          _replaceMessageInState(message);
-        }
+        messages = _sortedUniqueMessages([...messages, message]);
+        _messagesCache[_messageCacheKey(dealId)] = messages;
       }
 
       // Add incoming websocket message directly for selected chat.
@@ -1113,12 +1221,14 @@ class ChatController extends GetxController {
         update();
         _scrollToBottom();
       }
+      _applySearch();
+      update();
     } catch (e) {
       if (kDebugMode) print('❌ Error handling message.received: $e');
     }
   }
 
-  void _handleDealHistoryUpdated(Map<String, dynamic> data) {
+  void handleRealtimeDealUpdate(Map<String, dynamic> data) {
     try {
       final dealData = data['deal'] as Map<String, dynamic>?;
       if (dealData == null) return;
@@ -1134,6 +1244,7 @@ class ChatController extends GetxController {
         if (selectedDeal?.id == dealId) {
           selectedDeal = null;
           messages = const [];
+          unawaited(_subscribeToSelectedDeal());
         }
         _unreadCountByDealId.remove(dealId);
         _newDealIds.remove(dealId);
@@ -1162,7 +1273,9 @@ class ChatController extends GetxController {
       }
 
       if (actionType == 'new' && !wasKnownDeal) {
-        _newDealIds.add(dealId);
+        if (selectedDeal?.id != dealId) _newDealIds.add(dealId);
+        _applySearch();
+        update();
         if (!upserted) {
           unawaited(loadDeals(refresh: true));
         }
@@ -1186,6 +1299,11 @@ class ChatController extends GetxController {
   }) {
     final dealId = (dealData['id'] as num?)?.toInt();
     if (dealId == null) return false;
+    if (dealData['status'] != null && dealData['status'] != 'open') {
+      _removeDealById(dealId);
+      update();
+      return true;
+    }
 
     final existingIndex = allDeals.indexWhere((deal) => deal.id == dealId);
     Deal? baseDeal;
@@ -1253,9 +1371,15 @@ class ChatController extends GetxController {
         (payload['timestamp'] as num?)?.toInt() ??
         DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
+    final dbId = (payload['db_id'] as num?)?.toInt();
+    final matches = messages.where(
+      (message) => dbId != null && message.id == dbId,
+    );
+    final existing = matches.isEmpty ? null : matches.first;
     final messageId =
-        payload['id'] as String? ??
-        payload['message_id'] as String? ??
+        payload['message_id']?.toString() ??
+        existing?.messageId ??
+        payload['id']?.toString() ??
         'ws_${timestamp}_${deal.id}';
 
     final createdAt = DateTime.fromMillisecondsSinceEpoch(
@@ -1282,8 +1406,8 @@ class ChatController extends GetxController {
       crmSessionId: deal.crmSessionId,
       messageId: messageId,
       fromMe: payload['from_me'] as bool? ?? false,
-      isAutoWelcome: false,
-      isWorkflowMessage: false,
+      isAutoWelcome: existing?.isAutoWelcome ?? false,
+      isWorkflowMessage: existing?.isWorkflowMessage ?? false,
       remoteJid: (payload['remote_jid'] as String?) ?? '',
       senderPn: payload['sender_pn'] as String?,
       cleanedSenderPn: (payload['cleaned_sender_pn'] as String?) ?? '',
@@ -1292,14 +1416,16 @@ class ChatController extends GetxController {
       messageTimestamp: timestamp,
       pushName: payload['push_name'] as String?,
       broadcast: false,
-      status: (payload['status'] as num?)?.toInt(),
-      editedAt: null,
+      status: (payload['status'] as num?)?.toInt() ?? existing?.status,
+      editedAt: existing?.editedAt,
       messageType: (payload['message_type'] as String?) ?? 'conversation',
       messageTypeDisplay:
           (payload['message_type_display'] as String?) ??
           (payload['message_type'] as String?) ??
           'conversation',
-      messageBody: payload['message_body'] as String?,
+      messageBody: existing?.editedAt != null
+          ? existing?.messageBody
+          : payload['message_body'] as String?,
       verifiedBizName: payload['verified_biz_name'] as String?,
       hasMediaContent:
           payload['has_media'] as bool? ??
@@ -1308,14 +1434,16 @@ class ChatController extends GetxController {
       mediaUrl: payload['media_url'] as String?,
       mediaType: payload['media_type'] as String?,
       mediaFileSha256: payload['media_file_sha256'] as String?,
-      mediaFileLength: (payload['media_file_length'] as num?)?.toInt(),
+      mediaFileLength:
+          (payload['media_file_length'] as num?)?.toInt() ??
+          existing?.mediaFileLength,
       mediaHeight: (payload['media_height'] as num?)?.toInt(),
       mediaWidth: (payload['media_width'] as num?)?.toInt(),
       pollData: payload['poll_data'],
-      contextInfo: payload['quoted_message'],
-      crmSession: crmSession,
-      sourceDeal: null,
-      createdAt: createdAt,
+      contextInfo: payload['quoted_message'] ?? existing?.contextInfo,
+      crmSession: existing?.crmSession ?? crmSession,
+      sourceDeal: existing?.sourceDeal,
+      createdAt: existing?.createdAt ?? createdAt,
       updatedAt: DateTime.now(),
     );
   }
@@ -1356,11 +1484,8 @@ class ChatController extends GetxController {
   }
 
   void _replaceMessageInState(DealMessage updatedMessage) {
-    final next = List<DealMessage>.from(messages);
-    final idx = next.indexWhere((m) => m.id == updatedMessage.id);
-    if (idx >= 0) {
-      next[idx] = updatedMessage;
-      messages = _sortedUniqueMessages(next);
+    if (messages.any((message) => message.id == updatedMessage.id)) {
+      messages = _sortedUniqueMessages([...messages, updatedMessage]);
       if (selectedDeal != null) {
         _messagesCache[_messageCacheKey(selectedDeal!.id)] = messages;
       }
@@ -1406,6 +1531,7 @@ class ChatController extends GetxController {
   void _markDealAsRead(int dealId) {
     _unreadCountByDealId.remove(dealId);
     _newDealIds.remove(dealId);
+    _applySearch();
   }
 
   void _playIncomingNotificationIfNeeded(
@@ -1416,7 +1542,7 @@ class ChatController extends GetxController {
     if (fromMe || messageData == null) return;
 
     final rawMessageId =
-        messageData['id'] as String? ?? messageData['message_id'] as String?;
+        messageData['id']?.toString() ?? messageData['message_id']?.toString();
     final rawTimestamp = (messageData['timestamp'] as num?)?.toInt();
     final uniqueKey =
         rawMessageId ?? (rawTimestamp != null ? 'ts_$rawTimestamp' : null);
@@ -1465,6 +1591,10 @@ class ChatController extends GetxController {
   }
 
   void _upsertDealLocally(Deal deal) {
+    if (!deal.isOpen || deal.status != 'open') {
+      _removeDealById(deal.id);
+      return;
+    }
     final existingIndex = allDeals.indexWhere((item) => item.id == deal.id);
     if (existingIndex >= 0) {
       final next = List<Deal>.from(allDeals)..removeAt(existingIndex);
@@ -1477,17 +1607,18 @@ class ChatController extends GetxController {
   }
 
   void _applySearch() {
-    if (searchQuery.isEmpty) {
-      filteredDeals = List<Deal>.from(allDeals);
-      return;
-    }
-
     final q = searchQuery.toLowerCase();
     filteredDeals = allDeals.where((deal) {
+      if (attentionOnly && !isNewDeal(deal.id) && !hasUnreadForDeal(deal.id)) {
+        return false;
+      }
       final name = (deal.contactName ?? '').toLowerCase();
       final phone = (deal.contactPhone ?? '').toLowerCase();
       final title = (deal.title ?? '').toLowerCase();
-      return name.contains(q) || phone.contains(q) || title.contains(q);
+      return q.isEmpty ||
+          name.contains(q) ||
+          phone.contains(q) ||
+          title.contains(q);
     }).toList();
   }
 
@@ -1543,7 +1674,20 @@ class ChatController extends GetxController {
   List<DealMessage> _sortedUniqueMessages(List<DealMessage> source) {
     final map = <String, DealMessage>{};
     for (final message in source) {
-      map[message.messageId] = message;
+      final key = message.id > 0
+          ? 'db:${message.id}'
+          : 'provider:${message.messageId}';
+      final existing = map[key];
+      final oldStatus = existing?.status ?? 1;
+      final newStatus = message.status ?? 1;
+      if (existing != null &&
+          message.fromMe &&
+          ((oldStatus >= 3 && newStatus == 0) ||
+              (newStatus > 0 && oldStatus > newStatus))) {
+        map[key] = message.withStatus(existing.status!);
+      } else {
+        map[key] = message;
+      }
     }
     final list = map.values.toList();
     list.sort((a, b) => a.messageTimestamp.compareTo(b.messageTimestamp));
