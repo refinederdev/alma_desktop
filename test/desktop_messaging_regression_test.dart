@@ -6,6 +6,7 @@ import 'package:alma_desktop/core/errors/failures.dart';
 import 'package:alma_desktop/core/services/paginator/paginator.dart';
 import 'package:alma_desktop/core/services/desktop_notification_service.dart';
 import 'package:alma_desktop/features/main/domain/entities/deal_message.dart';
+import 'package:alma_desktop/features/main/domain/entities/deal.dart';
 
 import 'package:alma_desktop/features/main/data/models/deal_model.dart';
 import 'package:alma_desktop/features/main/presentation/controllers/chat_controller.dart';
@@ -77,6 +78,15 @@ class HistoryRepository extends fixtures.TestRepository {
         );
 }
 
+class PrivateInboxRepository extends HistoryRepository {
+  List<Deal> visible = [fixtures.deal(1), fixtures.deal(2)];
+  @override
+  Future<Either<Failure, Paginator<Deal>>> getOpenDeals({
+    int page = 1,
+    int perPage = 15,
+  }) async => Right(fixtures.testPage(visible));
+}
+
 class MessageActionsRepository extends fixtures.TestRepository {
   bool failEdit = false;
   int? deletedId;
@@ -121,6 +131,51 @@ void main() {
   setUpAll(catalog.loadCatalogFonts);
   setUp(() => Get.testMode = true);
   tearDown(Get.reset);
+
+  testWidgets(
+    'a content-free transfer drops drafts, selection and an in-flight history page',
+    (tester) async {
+      final repository = PrivateInboxRepository();
+      final chat = await openChat(tester, repository: repository);
+      await chat.selectDeal(fixtures.deal(1));
+      chat.messageController.text = 'private draft';
+      chat.hasOlderMessages = true;
+      final pending = chat.loadOlderMessages();
+      repository.visible = [fixtures.deal(2)];
+
+      chat.handleRealtimeDealUpdate({
+        'action_type': 'transferred',
+        'deal_id': 1,
+        'previous_user_id': 1,
+      });
+      repository.older.complete(
+        Right(fixtures.testPage([fixtures.message(1, 'Private old answer')])),
+      );
+      await pending;
+      await tester.pumpAndSettle();
+
+      expect(chat.selectedDeal, isNull);
+      expect(chat.allDeals.map((d) => d.id), isNot(contains(1)));
+      expect(chat.messages, isEmpty);
+      expect(chat.messageController.text, isEmpty);
+      await chat.selectDeal(fixtures.deal(1));
+      expect(chat.selectedDeal, isNull);
+    },
+  );
+
+  testWidgets('an audience change rebuilds the visible queue from the API', (
+    tester,
+  ) async {
+    final repository = PrivateInboxRepository();
+    final chat = await openChat(tester, repository: repository);
+    await chat.selectDeal(fixtures.deal(1));
+    repository.visible = [fixtures.deal(2)];
+    chat.handleRealtimeDealUpdate({'action_type': 'visibility_changed'});
+    await tester.pumpAndSettle();
+    expect(chat.allDeals.map((d) => d.id), [2]);
+    expect(chat.selectedDeal?.id, 2);
+    expect(chat.messages.map((m) => m.messageBody), ['Reply for customer 2']);
+  });
 
   testWidgets(
     'message edits stay recoverable on failure and supported deletes remove the message',

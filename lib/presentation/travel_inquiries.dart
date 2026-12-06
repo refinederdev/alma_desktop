@@ -1,3 +1,4 @@
+import 'package:alma_desktop/core/widgets/deal_dialog.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:media_kit/media_kit.dart' as mk;
+import '../core/widgets/message_image.dart';
 import '../core/services/message_media_service.dart';
 import '../core/errors/app_messages.dart';
 import '../features/global/presentation/controllers/global_controller.dart';
@@ -281,7 +283,8 @@ class _Conversation extends StatelessWidget {
                 tooltip: deskText(context, 'Call customer', 'الاتصال بالعميل'),
                 onPressed: deal.contactPhone == null
                     ? null
-                    : () => Get.dialog(
+                    : () => DealDialog.show(
+                        deal.id,
                         TravelDialer(
                           initialPhone: deal.contactPhone,
                           initialSessionId: deal.crmSessionId,
@@ -298,7 +301,8 @@ class _Conversation extends StatelessWidget {
                     'Customer details',
                     'تفاصيل العميل',
                   ),
-                  onPressed: () => Get.dialog(
+                  onPressed: () => DealDialog.show(
+                    deal.id,
                     DeskDialog(
                       title: deskText(
                         context,
@@ -318,10 +322,13 @@ class _Conversation extends StatelessWidget {
                 ),
                 onSelected: (action) {
                   if (action == 'edit') {
-                    Get.dialog(TravelDealEditor(deal: deal));
+                    DealDialog.show(deal.id, TravelDealEditor(deal: deal));
                   }
                   if (action == 'transfer') {
-                    Get.dialog(TravelDealEditor(deal: deal, transfer: true));
+                    DealDialog.show(
+                      deal.id,
+                      TravelDealEditor(deal: deal, transfer: true),
+                    );
                   }
                   if (action == 'history') {
                     c.showContactDealHistory
@@ -669,7 +676,7 @@ class _CustomerDetails extends StatelessWidget {
       AgentButton(
         label: 'edit_deal'.tr,
         variant: AgentButtonVariant.secondary,
-        onPressed: () => Get.dialog(TravelDealEditor(deal: deal)),
+        onPressed: () => DealDialog.show(deal.id, TravelDealEditor(deal: deal)),
       ),
     ],
   );
@@ -721,15 +728,11 @@ class _LiveMessage extends StatelessWidget {
                   onTap: () => _openMedia(url),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      url,
+                    child: MessageImage(
+                      url: url,
                       width: 280,
                       height: 180,
                       fit: BoxFit.cover,
-                      headers: MessageMediaService.headers(
-                        Uri.parse(url),
-                        GlobalController.to.token,
-                      ),
                       errorBuilder: (_, _, _) => TextButton.icon(
                         onPressed: () => _openMedia(url),
                         icon: const Icon(Icons.image_outlined),
@@ -741,7 +744,7 @@ class _LiveMessage extends StatelessWidget {
                   ),
                 )
               else if (isAudio)
-                _AudioMessage(url: url)
+                _AudioMessage(key: ValueKey(url), url: url)
               else
                 TextButton.icon(
                   onPressed: () => _openMedia(url),
@@ -845,7 +848,8 @@ class _LiveMessage extends StatelessWidget {
                       } else if (value == 'edit') {
                         controller.startEditingMessage(message);
                       } else {
-                        final confirmed = await Get.dialog<bool>(
+                        final confirmed = await DealDialog.show<bool>(
+                          message.dealId,
                           DeskDialog(
                             title: deskText(
                               context,
@@ -907,12 +911,23 @@ class _LiveMessage extends StatelessWidget {
 Future<void> _openMedia(String url) async {
   final uri = Uri.tryParse(url);
   if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+    if (MessageMediaService.isPrivateAttachment(uri)) {
+      try {
+        await MessageMediaService.download(url, GlobalController.to.token);
+      } catch (_) {
+        AppMessages.showSnackBar(
+          type: ErrorType.error,
+          message: 'attachment_open_failed'.tr,
+        );
+      }
+      return;
+    }
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 }
 
 class _AudioMessage extends StatefulWidget {
-  const _AudioMessage({required this.url});
+  const _AudioMessage({super.key, required this.url});
   final String url;
   @override
   State<_AudioMessage> createState() => _AudioMessageState();

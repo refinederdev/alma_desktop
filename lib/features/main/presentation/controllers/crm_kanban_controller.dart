@@ -1,7 +1,10 @@
+import 'package:alma_desktop/core/widgets/deal_dialog.dart';
+import 'dart:async';
 import 'package:alma_desktop/core/errors/app_messages.dart';
 import 'package:alma_desktop/core/config/app_config.dart';
 import 'package:alma_desktop/core/services/desktop_notification_service.dart';
 import 'package:alma_desktop/core/services/reverb_service/reverb_service.dart';
+import 'package:alma_desktop/core/services/reverb_service/inbox_visibility_change.dart';
 import 'package:alma_desktop/features/auth/domain/entities/user.dart';
 import 'package:alma_desktop/features/global/presentation/controllers/global_controller.dart';
 import 'package:alma_desktop/features/main/data/models/deal_last_message_model.dart';
@@ -93,6 +96,8 @@ class CrmKanbanController extends GetxController {
   bool hasMoreDeals(CrmDealStatus status) => _hasMoreByStatus[status] ?? false;
   bool isLoadingMoreDeals(CrmDealStatus status) =>
       _isLoadingMoreByStatus[status] ?? false;
+  int _visibilityRevision = 0;
+  final Set<int> _revokedDeals = {};
   bool get isReverbConnected => _isReverbConnected;
 
   @override
@@ -111,12 +116,14 @@ class CrmKanbanController extends GetxController {
     update();
 
     final params = const GetDealsParams(page: 1, perPage: _dealsPerPage);
+    final revision = _visibilityRevision;
     final results = await Future.wait([
       getOpenDealsUseCase(params),
       getWonDealsUseCase(params),
       getLostDealsUseCase(params),
     ]);
 
+    if (revision != _visibilityRevision) return;
     String? firstFailure;
 
     results[0].fold(
@@ -147,6 +154,9 @@ class CrmKanbanController extends GetxController {
       },
     );
 
+    _revokedDeals.removeAll(
+      [...openDeals, ...wonDeals, ...lostDeals].map((deal) => deal.id),
+    );
     isLoading = false;
     isRefreshing = false;
     errorMessage = firstFailure;
@@ -177,7 +187,9 @@ class CrmKanbanController extends GetxController {
       CrmDealStatus.won => getWonDealsUseCase(params),
       CrmDealStatus.lost => getLostDealsUseCase(params),
     };
+    final revision = _visibilityRevision;
     final response = await result;
+    if (revision != _visibilityRevision) return;
 
     response.fold(
       (failure) {
@@ -235,7 +247,8 @@ class CrmKanbanController extends GetxController {
     var selectedStatus = deal.status;
     var isSubmitting = false;
 
-    await Get.dialog<void>(
+    await DealDialog.show<void>(
+      deal.id,
       StatefulBuilder(
         builder: (context, setState) {
           Future<void> save() async {
@@ -367,7 +380,12 @@ class CrmKanbanController extends GetxController {
 
     _actionRunningDealIds.add(deal.id);
     update();
+    final revision = _visibilityRevision;
     final agentsResult = await getAgentsUseCase(const GetAgentsParams());
+    if (revision != _visibilityRevision) {
+      _actionRunningDealIds.remove(deal.id);
+      return;
+    }
     _actionRunningDealIds.remove(deal.id);
     update();
 
@@ -402,7 +420,8 @@ class CrmKanbanController extends GetxController {
     }
     var searchQuery = '';
     var isSubmitting = false;
-    await Get.dialog<void>(
+    await DealDialog.show<void>(
+      deal.id,
       StatefulBuilder(
         builder: (context, setState) {
           final normalizedQuery = searchQuery.trim().toLowerCase();
@@ -610,10 +629,12 @@ class CrmKanbanController extends GetxController {
     _insertDealTo(targetStatus, movedDeal);
     update();
 
+    final revision = _visibilityRevision;
     final result = await updateDealUseCase(
       UpdateDealParams(dealId: deal.id, status: targetStatus.apiValue),
     );
 
+    if (revision != _visibilityRevision) return;
     result.fold(
       (failure) {
         _removeDealFrom(targetStatus, deal.id);
@@ -720,6 +741,9 @@ class CrmKanbanController extends GetxController {
         _isReverbConnected = false;
         _safeUpdate();
       };
+      _reverbService!.onSubscriptionSucceeded = (channel) {
+        if (channel == 'private-crm.agent.$userId') _invalidateVisibility(null);
+      };
       _reverbService!.onMessageReceived = _handleGlobalMessage;
       _reverbService!.onDealHistoryUpdated = _handleDealHistoryUpdated;
 
@@ -770,8 +794,37 @@ class CrmKanbanController extends GetxController {
     }
   }
 
+  void _invalidateVisibility(int? dealId) {
+    DealDialog.dismiss(dealId);
+    _visibilityRevision++;
+    if (dealId == null) {
+      _revokedDeals.addAll(
+        [...openDeals, ...wonDeals, ...lostDeals].map((deal) => deal.id),
+      );
+    } else {
+      _revokedDeals.add(dealId);
+    }
+    for (final status in CrmDealStatus.values) {
+      _setDealsByStatus(
+        status,
+        _dealsByStatus(
+          status,
+        ).where((deal) => !_revokedDeals.contains(deal.id)).toList(),
+      );
+    }
+    _updatingDealIds.clear();
+    _isLoadingMoreByStatus.clear();
+    _safeUpdate();
+    unawaited(loadBoard(refresh: true));
+  }
+
   void _handleDealHistoryUpdated(Map<String, dynamic> data) {
     try {
+      final change = InboxVisibilityChange.parse(data);
+      if (change != null) {
+        _invalidateVisibility(change.dealId);
+        return;
+      }
       final dealData = data['deal'] as Map<String, dynamic>?;
       if (dealData == null) return;
 
@@ -808,6 +861,10 @@ class CrmKanbanController extends GetxController {
   }) {
     final dealId = (dealData['id'] as num?)?.toInt();
     if (dealId == null) return false;
+    if (_revokedDeals.contains(dealId)) {
+      unawaited(loadBoard(refresh: true));
+      return false;
+    }
 
     final existing = _findDealLocation(dealId);
     Deal? baseDeal = existing?.deal;

@@ -149,7 +149,8 @@ class ReverbService {
 
         // إعادة الاشتراك في القنوات المشتركة سابقاً بعد جاهزية socket_id
         if (_subscribedChannels.isNotEmpty) {
-          for (final channel in _subscribedChannels) {
+          for (final channel in _subscribedChannels.toList()) {
+            if (!_subscribedChannels.contains(channel)) continue;
             try {
               await subscribeToPrivateChannel(channel);
             } catch (e) {
@@ -171,7 +172,8 @@ class ReverbService {
         final errorData = jsonDecode(data['data'] as String);
         if (kDebugMode) print('❌ Pusher error: $errorData');
         onError?.call(errorData);
-      } else if (event == 'pusher:subscription_succeeded') {
+      } else if (event == 'pusher:subscription_succeeded' ||
+          event == 'pusher_internal:subscription_succeeded') {
         final channelName = data['channel'] as String?;
         if (kDebugMode) print('✅ Subscribed successfully to: $channelName');
         onSubscriptionSucceeded?.call(channelName ?? '');

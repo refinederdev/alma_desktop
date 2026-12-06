@@ -1,3 +1,4 @@
+import 'package:alma_desktop/core/widgets/deal_dialog.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -6,7 +7,8 @@ import 'package:alma_desktop/core/theme/alma_tokens.dart';
 import 'package:alma_desktop/core/theme/app_theme.dart';
 import 'package:alma_desktop/core/widgets/agent_check_in_status_banner.dart';
 import 'package:alma_desktop/core/widgets/whatsapp_formatted_text.dart';
-import 'package:alma_desktop/core/config/app_config.dart';
+import 'package:alma_desktop/core/services/message_media_service.dart';
+import 'package:alma_desktop/core/widgets/message_image.dart';
 import 'package:alma_desktop/core/errors/app_messages.dart';
 import 'package:alma_desktop/features/calls/presentation/controllers/call_controller.dart';
 import 'package:alma_desktop/features/calls/presentation/widgets/outbound_dialer_dialog.dart';
@@ -758,7 +760,8 @@ class _ChatCallButton extends StatelessWidget {
               onTap: disabled
                   ? null
                   : () {
-                      Get.dialog(
+                      DealDialog.show(
+                        deal.id,
                         OutboundDialerDialog(
                           initialPhone: deal.contactPhone,
                           initialSessionId: deal.crmSessionId,
@@ -1086,7 +1089,8 @@ class _MessageBubble extends StatelessWidget {
                                     ? null
                                     : () async {
                                         final confirmed =
-                                            await Get.dialog<bool>(
+                                            await DealDialog.show<bool>(
+                                              message.dealId,
                                               AlertDialog(
                                                 title: Text(
                                                   'delete_message'.tr,
@@ -1139,6 +1143,7 @@ class _MessageBubble extends StatelessWidget {
                     ),
                   if (hasMedia) ...[
                     _MediaPreview(
+                      dealId: message.dealId,
                       mediaUrl: message.mediaUrl!,
                       mediaType: message.mediaType,
                       fromMe: isMe,
@@ -1223,11 +1228,13 @@ class _MessageDeliveryIcon extends StatelessWidget {
 
 class _MediaPreview extends StatelessWidget {
   const _MediaPreview({
+    required this.dealId,
     required this.mediaUrl,
     required this.mediaType,
     required this.fromMe,
   });
 
+  final int dealId;
   final String mediaUrl;
   final String? mediaType;
   final bool fromMe;
@@ -1265,21 +1272,25 @@ class _MediaPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedUrl = _resolveUrl(mediaUrl);
+    final resolvedUrl = MessageMediaService.resolve(mediaUrl).toString();
     if (_isAudio) {
-      return _AudioPreview(mediaUrl: resolvedUrl, fromMe: fromMe);
+      return _AudioPreview(
+        key: ValueKey(resolvedUrl),
+        mediaUrl: resolvedUrl,
+        fromMe: fromMe,
+      );
     }
 
     if (_isImage) {
       return GestureDetector(
         onTap: () {
-          showDialog<void>(
-            context: context,
-            builder: (_) => Dialog(
+          DealDialog.show<void>(
+            dealId,
+            Dialog(
               backgroundColor: Colors.black,
               child: InteractiveViewer(
-                child: Image.network(
-                  resolvedUrl,
+                child: MessageImage(
+                  url: resolvedUrl,
                   fit: BoxFit.contain,
                   errorBuilder: (_, _, _) => const SizedBox(
                     height: 160,
@@ -1294,8 +1305,8 @@ class _MediaPreview extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(10.r),
-              child: Image.network(
-                resolvedUrl,
+              child: MessageImage(
+                url: resolvedUrl,
                 width: 260.w,
                 height: 180.h,
                 fit: BoxFit.cover,
@@ -1370,15 +1381,6 @@ class _MediaPreview extends StatelessWidget {
     );
   }
 
-  String _resolveUrl(String url) {
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    final base = AppConfig.baseUrlWithoutApi;
-    if (url.startsWith('/')) {
-      return '$base$url';
-    }
-    return '$base/$url';
-  }
-
   Future<void> _openMedia(String resolvedUrl) async {
     final uri = Uri.tryParse(resolvedUrl);
     if (uri == null) {
@@ -1390,6 +1392,20 @@ class _MediaPreview extends StatelessWidget {
       return;
     }
 
+    if (MessageMediaService.isPrivateAttachment(uri)) {
+      try {
+        await MessageMediaService.download(
+          resolvedUrl,
+          GlobalController.to.token,
+        );
+      } catch (_) {
+        AppMessages.showSnackBar(
+          type: ErrorType.error,
+          message: 'attachment_open_failed'.tr,
+        );
+      }
+      return;
+    }
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched) {
       AppMessages.showSnackBar(
@@ -1402,7 +1418,11 @@ class _MediaPreview extends StatelessWidget {
 }
 
 class _AudioPreview extends StatefulWidget {
-  const _AudioPreview({required this.mediaUrl, required this.fromMe});
+  const _AudioPreview({
+    super.key,
+    required this.mediaUrl,
+    required this.fromMe,
+  });
 
   final String mediaUrl;
   final bool fromMe;
@@ -1414,6 +1434,7 @@ class _AudioPreview extends StatefulWidget {
 class _AudioPreviewState extends State<_AudioPreview> {
   AudioPlayer? _player;
   mk.Player? _windowsPlayer;
+  File? _privateAudio;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   bool _isPlaying = false;
@@ -1432,8 +1453,15 @@ class _AudioPreviewState extends State<_AudioPreview> {
 
   @override
   void dispose() {
-    _player?.dispose();
-    _windowsPlayer?.dispose();
+    final file = _privateAudio;
+    Future.wait([
+      if (_player != null) _player!.dispose(),
+      if (_windowsPlayer != null) _windowsPlayer!.dispose(),
+    ]).whenComplete(() async {
+      if (file != null && await file.parent.exists()) {
+        await file.parent.delete(recursive: true);
+      }
+    }).ignore();
     super.dispose();
   }
 
@@ -1540,6 +1568,22 @@ class _AudioPreviewState extends State<_AudioPreview> {
     );
   }
 
+  Future<File?> _localAudio() async {
+    if (!MessageMediaService.isPrivateAttachment(Uri.parse(widget.mediaUrl))) {
+      return null;
+    }
+    if (_privateAudio != null) return _privateAudio;
+    final file = await MessageMediaService.localPlayback(
+      widget.mediaUrl,
+      GlobalController.to.token,
+    );
+    if (!mounted) {
+      await file.parent.delete(recursive: true);
+      return null;
+    }
+    return _privateAudio = file;
+  }
+
   Future<void> _togglePlayback() async {
     if (Platform.isWindows) {
       await _toggleWindowsPlayback();
@@ -1554,7 +1598,11 @@ class _AudioPreviewState extends State<_AudioPreview> {
 
     setState(() => _isLoading = true);
     try {
-      await player.play(UrlSource(widget.mediaUrl));
+      final file = await _localAudio();
+      if (!mounted) return;
+      await player.play(
+        file == null ? UrlSource(widget.mediaUrl) : DeviceFileSource(file.path),
+      );
     } catch (_) {
       AppMessages.showSnackBar(
         type: ErrorType.error,
@@ -1578,7 +1626,12 @@ class _AudioPreviewState extends State<_AudioPreview> {
     setState(() => _isLoading = true);
     try {
       if (!_windowsMediaOpened) {
-        await player.open(mk.Media(widget.mediaUrl), play: true);
+        final file = await _localAudio();
+        if (!mounted) return;
+        await player.open(
+          mk.Media(file?.uri.toString() ?? widget.mediaUrl),
+          play: true,
+        );
         _windowsMediaOpened = true;
       } else {
         final isAtEnd =
@@ -1767,28 +1820,8 @@ Future<String> _downloadMediaFile({
   final savePath = '${downloadsDir.path}${Platform.pathSeparator}$fileName';
 
   final token = GlobalController.to.token;
-  final dio = Dio(
-    BaseOptions(
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(minutes: 2),
-      followRedirects: true,
-      maxRedirects: 5,
-      headers: {
-        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-        'Accept': '*/*',
-      },
-    ),
-  );
-
   try {
-    await dio.download(
-      url,
-      savePath,
-      options: Options(
-        responseType: ResponseType.bytes,
-        receiveDataWhenStatusError: true,
-      ),
-    );
+    await MessageMediaService.downloadTo(uri, savePath, token);
   } on DioException catch (e) {
     final status = e.response?.statusCode;
     if (status == 401 || status == 403) {

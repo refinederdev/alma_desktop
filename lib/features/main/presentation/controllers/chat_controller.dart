@@ -1,3 +1,4 @@
+import 'package:alma_desktop/core/widgets/deal_dialog.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -6,6 +7,7 @@ import 'package:alma_desktop/core/services/file_picker_service/file_picker_servi
 import 'package:alma_desktop/core/errors/app_messages.dart';
 import 'package:alma_desktop/core/services/desktop_notification_service.dart';
 import 'package:alma_desktop/core/services/reverb_service/reverb_service.dart';
+import 'package:alma_desktop/core/services/reverb_service/inbox_visibility_change.dart';
 import 'package:alma_desktop/features/auth/domain/entities/user.dart';
 import 'package:alma_desktop/features/global/presentation/controllers/global_controller.dart';
 import 'package:alma_desktop/features/main/data/models/deal_last_message_model.dart';
@@ -95,6 +97,8 @@ class ChatController extends GetxController {
   int _openDealsPage = 1;
   bool _hasMoreOpenDeals = false;
   int _messagesRequestId = 0;
+  int _visibilityRevision = 0;
+  final Set<int> _revokedDeals = {};
   int _currentMessagesPage = 1;
   ReverbService? _reverbService;
   bool _isReverbConnected = false;
@@ -170,7 +174,9 @@ class ChatController extends GetxController {
     update();
 
     final params = const GetDealsParams(page: 1, perPage: _dealsPerPage);
+    final revision = _visibilityRevision;
     final result = await getOpenDealsUseCase(params);
+    if (revision != _visibilityRevision) return;
 
     final loadedDeals = <Deal>[];
     String? firstFailure;
@@ -195,6 +201,7 @@ class ChatController extends GetxController {
       return bTs.compareTo(aTs);
     });
 
+    _revokedDeals.removeAll(deduplicated.map((deal) => deal.id));
     allDeals = deduplicated;
     _lastDealsLoadedAt = DateTime.now();
 
@@ -243,11 +250,13 @@ class ChatController extends GetxController {
     final loadedDeals = <Deal>[];
     String? firstFailure;
 
+    final revision = _visibilityRevision;
     if (_hasMoreOpenDeals) {
       final nextPage = _openDealsPage + 1;
       final result = await getOpenDealsUseCase(
         GetDealsParams(page: nextPage, perPage: _dealsPerPage),
       );
+      if (revision != _visibilityRevision) return;
       result.fold(
         (failure) {
           firstFailure = failure.message ?? 'failed_to_load_open_deals'.tr;
@@ -263,6 +272,7 @@ class ChatController extends GetxController {
       );
     }
 
+    _revokedDeals.removeAll(loadedDeals.map((deal) => deal.id));
     if (loadedDeals.isNotEmpty) {
       final merged = _deduplicateDeals([...allDeals, ...loadedDeals]);
       merged.sort((a, b) {
@@ -536,6 +546,7 @@ class ChatController extends GetxController {
   }
 
   Future<void> selectDeal(Deal deal, {bool silentLoading = false}) async {
+    if (_revokedDeals.contains(deal.id)) return;
     if (selectedDeal?.id == deal.id && messages.isNotEmpty) {
       selectedDeal = deal;
       _upsertDealLocally(deal);
@@ -567,6 +578,7 @@ class ChatController extends GetxController {
     _markDealAsRead(deal.id);
     final cacheKey = _messageCacheKey(deal.id);
     final cachedMessages = _messagesCache[cacheKey];
+    if (cachedMessages == null) messages = const [];
     if (cachedMessages != null) {
       messages = cachedMessages;
       _currentMessagesPage = _messagesPageCache[cacheKey] ?? 1;
@@ -639,6 +651,10 @@ class ChatController extends GetxController {
           unawaited(
             loadMessagesForSelectedDeal(refresh: true, showLoader: showLoader),
           );
+          return;
+        }
+        if (failure.code == 403 || failure.code == 404) {
+          _invalidateVisibility(deal.id);
           return;
         }
         messagesErrorMessage = failure.message ?? 'failed_to_load_messages'.tr;
@@ -751,6 +767,7 @@ class ChatController extends GetxController {
     update();
 
     final attachmentsToSend = List<File>.from(selectedAttachments);
+    final revision = _visibilityRevision;
 
     if (attachmentsToSend.isEmpty) {
       final result = await _sendMessageWithOptionalRetry(
@@ -759,6 +776,11 @@ class ChatController extends GetxController {
         messageType: 'conversation',
         mediaPath: null,
       );
+      if (revision != _visibilityRevision) {
+        isSendingMessage = false;
+        update();
+        return;
+      }
       result.fold(
         (failure) {
           isSendingMessage = false;
@@ -800,6 +822,11 @@ class ChatController extends GetxController {
         messageType: _attachmentTypeFor(file),
         mediaPath: file.path,
       );
+      if (revision != _visibilityRevision) {
+        isSendingMessage = false;
+        update();
+        return;
+      }
       final failed = result.fold((failure) => failure, (_) => null);
       if (failed != null) {
         isSendingMessage = false;
@@ -946,6 +973,11 @@ class ChatController extends GetxController {
         );
       },
       (message) {
+        if (selectedDeal?.id != deal.id) {
+          isSendingMessage = false;
+          update();
+          return;
+        }
         messages = _sortedUniqueMessages([...messages, message]);
         _updateSelectedDealLastMessage(message);
         if (selectedDeal != null) {
@@ -1113,6 +1145,9 @@ class ChatController extends GetxController {
         _isReverbConnected = false;
         update();
       };
+      _reverbService!.onSubscriptionSucceeded = (channel) {
+        if (channel == 'private-crm.agent.$userId') _invalidateVisibility(null);
+      };
       _reverbService!.onMessageReceived = handleRealtimeMessage;
       _reverbService!.onDealHistoryUpdated = handleRealtimeDealUpdate;
 
@@ -1182,6 +1217,10 @@ class ChatController extends GetxController {
       final fromMe = messageData['from_me'] as bool? ?? false;
       final dealId = (dealData['id'] as num?)?.toInt();
       if (dealId == null) return;
+      if (_revokedDeals.contains(dealId)) {
+        unawaited(loadDeals(refresh: true));
+        return;
+      }
 
       final upserted = _upsertDealWithMessage(
         dealData: dealData,
@@ -1230,11 +1269,20 @@ class ChatController extends GetxController {
 
   void handleRealtimeDealUpdate(Map<String, dynamic> data) {
     try {
+      final change = InboxVisibilityChange.parse(data);
+      if (change != null) {
+        _invalidateVisibility(change.dealId);
+        return;
+      }
       final dealData = data['deal'] as Map<String, dynamic>?;
       if (dealData == null) return;
 
       final dealId = (dealData['id'] as num?)?.toInt();
       if (dealId == null) return;
+      if (_revokedDeals.contains(dealId)) {
+        unawaited(loadDeals(refresh: true));
+        return;
+      }
       final actionType = (data['action_type'] as String?)?.toLowerCase();
       final wasKnownDeal = allDeals.any((deal) => deal.id == dealId);
 
@@ -1354,6 +1402,56 @@ class ChatController extends GetxController {
     _applySearch();
     update();
     return true;
+  }
+
+  void _invalidateVisibility(int? dealId) {
+    DealDialog.dismiss(dealId);
+    _visibilityRevision++;
+    _messagesRequestId++;
+    isLoadingDeals = false;
+    isLoadingMoreDeals = false;
+    isLoadingOlderMessages = false;
+    isRefreshing = false;
+    isLoadingMessages = false;
+    if (dealId == null) {
+      _revokedDeals.addAll(allDeals.map((deal) => deal.id));
+      if (selectedDeal != null) _revokedDeals.add(selectedDeal!.id);
+      allDeals = const [];
+      _draftText.clear();
+      _draftEdits.clear();
+      _draftAttachments.clear();
+      _unreadCountByDealId.clear();
+      _newDealIds.clear();
+    } else {
+      _revokedDeals.add(dealId);
+      _removeDealById(dealId);
+      _draftText.remove(dealId);
+      _draftEdits.remove(dealId);
+      _draftAttachments.remove(dealId);
+      _unreadCountByDealId.remove(dealId);
+      _newDealIds.remove(dealId);
+    }
+    // A cached full-history page can include deals beyond its selected deal.
+    _messagesCache.clear();
+    _messagesPageCache.clear();
+    _hasOlderCache.clear();
+    if (dealId == null || selectedDeal?.id == dealId) {
+      selectedDeal = null;
+      messages = const [];
+      selectedAttachments = const [];
+      editingMessage = null;
+      messageController.clear();
+      hasOlderMessages = false;
+      showContactDealHistory = false;
+      _fullHistoryAnchorPhone = null;
+      unawaited(_subscribeToSelectedDeal());
+    } else if (selectedDeal != null) {
+      if (showContactDealHistory) messages = const [];
+      unawaited(loadMessagesForSelectedDeal(refresh: true));
+    }
+    _applySearch();
+    update();
+    if (dealId == null) unawaited(loadDeals(refresh: true));
   }
 
   void _removeDealById(int dealId) {
