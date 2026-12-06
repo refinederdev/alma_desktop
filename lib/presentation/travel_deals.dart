@@ -1,3 +1,4 @@
+import 'package:alma_desktop/core/widgets/deal_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../core/errors/app_messages.dart';
@@ -191,12 +192,14 @@ class _TravelDealsState extends State<TravelDeals> {
                                 ),
                                 onSelected: (value) {
                                   if (value == 'edit') {
-                                    Get.dialog(
+                                    DealDialog.show(
+                                      deal.id,
                                       TravelDealEditor(deal: deal),
                                       barrierDismissible: false,
                                     );
                                   } else if (value == 'transfer') {
-                                    Get.dialog(
+                                    DealDialog.show(
+                                      deal.id,
                                       TravelDealEditor(
                                         deal: deal,
                                         transfer: true,
